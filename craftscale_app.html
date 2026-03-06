@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CraftScale — Operační Systém</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,700;0,900;1,300;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal-deep:#0A5F55;--teal-mid:#2A8C7E;--teal-light:#4BBFAD;
+  --teal-pale:#E8F5F3;--teal-ultra:#F2FAF9;
+  --navy:#0F1F2E;--navy-mid:#1E3448;
+  --text:#1A2E3D;--text-mid:#4A6070;--text-light:#7A96A8;
+  --border:#D4E8E4;--border-lt:#EDF5F4;--white:#FFFFFF;
+  --hero-bg:#0C1F1C;--done-bg:#E8F5F3;
+  --amber:#E8913A;--amber-pale:#FFF3E0;
+  --red:#C62828;--red-pale:#FFEBEE;
+  --green:#2E7D32;--green-pale:#E8F5E9;--bg:#F4F9F8;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:'Fraunces',serif}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:0.6rem 1.5rem;display:flex;align-items:center;gap:0.85rem;background:rgba(255,255,255,0.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--border-lt)}
+.nav-logo{font-family:'Fraunces',serif;font-weight:900;font-size:1.2rem;color:var(--navy);letter-spacing:-0.02em;white-space:nowrap;flex-shrink:0}
+.nav-logo span{color:var(--teal-deep)}
+.nav-tabs{display:flex;gap:0.18rem;background:var(--teal-ultra);border-radius:100px;padding:0.22rem;border:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{padding:0.3rem 0.8rem;border-radius:100px;font-size:0.75rem;font-weight:500;color:var(--text-mid);cursor:pointer;border:none;background:transparent;transition:all 0.15s;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.nav-tab.active{background:var(--teal-deep);color:#fff;font-weight:600}
+.nav-tab:hover:not(.active){color:var(--teal-deep);background:var(--teal-pale)}
+.nav-tab.ob-tab.active{background:var(--navy-mid)}
+.nav-right{display:flex;align-items:center;gap:0.55rem;flex-shrink:0;margin-left:auto}
+.streak-pill{display:flex;align-items:center;gap:0.28rem;background:var(--amber-pale);padding:0.22rem 0.65rem;border-radius:100px;border:1px solid rgba(232,145,58,0.2);white-space:nowrap}
+.streak-pill b{font-family:'Fraunces',serif;font-weight:900;font-size:0.88rem;color:var(--amber)}
+.streak-pill small{font-size:0.58rem;color:var(--amber);font-weight:600}
+.day-pill{font-family:'Fraunces',serif;font-weight:900;font-size:0.85rem;color:var(--teal-deep);background:var(--teal-pale);padding:0.22rem 0.7rem;border-radius:100px;border:1px solid var(--border);white-space:nowrap}
+.page{display:none;padding-top:66px;min-height:100vh;animation:fadeUp 0.2s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.container{max-width:1100px;margin:0 auto;padding:0 1.5rem}
+.section{padding:1.4rem 0}
+.hero-strip{background:var(--hero-bg);padding:1.85rem 1.5rem 1.6rem;position:relative;overflow:hidden}
+.hglow{position:absolute;inset:0;background:radial-gradient(ellipse 50% 80% at 80% 50%,rgba(42,140,126,0.15) 0%,transparent 60%);pointer-events:none}
+.hgrid{position:absolute;inset:0;background-image:linear-gradient(rgba(42,140,126,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(42,140,126,0.04) 1px,transparent 1px);background-size:48px 48px;pointer-events:none}
+.hinner{max-width:1100px;margin:0 auto;position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:0.38rem;background:rgba(42,140,126,0.12);border:1px solid rgba(75,191,173,0.22);border-radius:100px;padding:0.2rem 0.7rem;margin-bottom:0.75rem}
+.edot{width:5px;height:5px;background:var(--teal-light);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.75)}}
+.eyebrow span{font-size:0.66rem;color:var(--teal-light);letter-spacing:0.08em;font-weight:500}
+.hero-strip h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(1.5rem,3vw,2.2rem);color:#fff;line-height:1.05;letter-spacing:-0.02em;margin-bottom:0.3rem}
+.hero-strip h1 .ac{color:var(--teal-light)}
+.hero-strip p{color:rgba(255,255,255,0.4);font-weight:300;font-size:0.84rem}
+.hmeta{display:flex;gap:1.4rem;margin-top:1rem;flex-wrap:wrap}
+.hm{display:flex;flex-direction:column;gap:0.06rem}
+.hm-v{font-family:'Fraunces',serif;font-weight:900;font-size:1.2rem;color:#fff;line-height:1}
+.hm-v.ac{color:var(--teal-light)}
+.hm-l{font-size:0.58rem;color:rgba(255,255,255,0.3);letter-spacing:0.1em;text-transform:uppercase}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0.9rem}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:0.85rem}
+@media(max-width:880px){.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.g2,.g4{grid-template-columns:1fr}}
+.card{background:var(--white);border:1px solid var(--border-lt);border-radius:12px;box-shadow:0 1px 3px rgba(10,95,85,0.04)}
+.cp{padding:1.1rem 1.3rem}
+.ct{font-family:'Fraunces',serif;font-weight:700;font-size:0.98rem;color:var(--navy)}
+.cs{font-size:0.7rem;color:var(--text-light);margin-top:0.05rem}
+.sc{background:var(--white);border:1px solid var(--border-lt);border-radius:12px;padding:0.95rem 1.1rem;box-shadow:0 1px 3px rgba(10,95,85,0.04)}
+.sc-l{font-size:0.59rem;color:var(--text-light);letter-spacing:0.12em;text-transform:uppercase;font-weight:600;margin-bottom:0.3rem}
+.sc-v{font-family:'Fraunces',serif;font-weight:900;font-size:1.8rem;color:var(--navy);line-height:1}
+.sc-v .u{font-size:0.8rem;color:var(--text-mid);font-weight:400}
+.sc-s{font-size:0.7rem;color:var(--text-mid);margin-top:0.18rem}
+.sc-bar{height:3px;background:var(--border-lt);border-radius:100px;margin-top:0.75rem;overflow:hidden}
+.sc-fill{height:100%;background:linear-gradient(90deg,var(--teal-mid),var(--teal-light));border-radius:100px;transition:width 0.6s ease}
+.sc.streak .sc-v{color:var(--amber)}
+.sc.ok .sc-v{color:var(--green)}
+.sh{display:flex;align-items:baseline;gap:0.5rem;margin-bottom:0.85rem}
+.sh-t{font-family:'Fraunces',serif;font-weight:700;font-size:1.15rem;color:var(--navy)}
+.sh-c{font-size:0.68rem;color:var(--text-light)}
+.dhdr{background:var(--hero-bg);border-radius:11px;padding:0.85rem 1.1rem;margin-bottom:0.65rem;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.dhdr-g{position:absolute;inset:0;background:radial-gradient(ellipse 50% 100% at 90% 50%,rgba(42,140,126,0.14) 0%,transparent 60%);pointer-events:none}
+.dhdr-t{font-family:'Fraunces',serif;font-weight:900;font-size:1.05rem;color:#fff;position:relative;z-index:1}
+.dhdr-s{font-size:0.68rem;color:rgba(255,255,255,0.32);margin-top:0.1rem;position:relative;z-index:1}
+.pbar{width:82px;height:4px;background:rgba(255,255,255,0.1);border-radius:100px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,var(--teal-mid),var(--teal-light));border-radius:100px;transition:width 0.35s ease}
+.ppct{font-family:'Fraunces',serif;font-weight:900;font-size:0.92rem;color:var(--teal-light);min-width:2.3rem;text-align:right}
+.nn-section{background:var(--hero-bg);border-radius:12px;padding:1.1rem 1.3rem;margin-bottom:1.1rem;position:relative;overflow:hidden;border:1px solid rgba(75,191,173,0.12)}
+.nn-glow{position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 100% 50%,rgba(232,145,58,0.12) 0%,transparent 60%);pointer-events:none}
+.nn-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;position:relative;z-index:1}
+.nn-title{font-family:'Fraunces',serif;font-weight:900;font-size:1rem;color:#fff}
+.nn-sub{font-size:0.68rem;color:rgba(255,255,255,0.35);margin-top:0.1rem}
+.nn-badge{font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:0.22rem 0.65rem;border-radius:100px;background:rgba(232,145,58,0.15);color:var(--amber);border:1px solid rgba(232,145,58,0.25)}
+.nn-items{display:flex;flex-direction:column;gap:0.4rem;position:relative;z-index:1}
+.nn-item{display:flex;align-items:center;gap:0.7rem;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:0.65rem 0.85rem;cursor:pointer;transition:all 0.15s}
+.nn-item:hover{background:rgba(255,255,255,0.07);border-color:rgba(75,191,173,0.2)}
+.nn-item.done{background:rgba(10,95,85,0.2);border-color:rgba(75,191,173,0.25)}
+.nn-cb{width:18px;height:18px;border-radius:5px;border:1.5px solid rgba(255,255,255,0.2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.nn-cb.on{background:var(--teal-mid);border-color:var(--teal-mid)}
+.nn-cb.on::after{content:'';display:block;width:8px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+.nn-text{font-size:0.84rem;color:rgba(255,255,255,0.85);flex:1;line-height:1.35}
+.nn-item.done .nn-text{color:rgba(255,255,255,0.4);text-decoration:line-through}
+.nn-empty{font-size:0.8rem;color:rgba(255,255,255,0.35);padding:0.5rem 0;font-style:italic}
+.nn-edit-btn{font-size:0.7rem;color:rgba(255,255,255,0.4);background:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:100px;padding:0.2rem 0.6rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+.nn-edit-btn:hover{color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.25)}
+.tcard{background:var(--white);border:1px solid var(--border-lt);border-radius:11px;margin-bottom:0.45rem;box-shadow:0 1px 2px rgba(10,95,85,0.03);transition:border-color 0.15s;overflow:hidden}
+.tcard:hover{border-color:var(--border)}
+.tcard.done{background:var(--done-bg);border-color:rgba(10,95,85,0.09)}
+.tcard.running{border-color:var(--teal-mid);box-shadow:0 0 0 2px rgba(42,140,126,0.1)}
+.tcard-main{display:flex;align-items:flex-start;gap:0.7rem;padding:0.75rem 0.9rem}
+.cb{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;background:var(--white);cursor:pointer}
+.cb.on{background:var(--teal-deep);border-color:var(--teal-deep)}
+.cb.on::after{content:'';display:block;width:8px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+.tcard.done .ttext{color:var(--text-light);text-decoration:line-through;text-decoration-color:rgba(10,95,85,0.25)}
+.ttext{font-size:0.855rem;color:var(--text);line-height:1.48;flex:1}
+.tmeta{display:flex;align-items:center;gap:0.45rem;margin-top:0.28rem;flex-wrap:wrap}
+.ttime-lbl{font-size:0.65rem;color:var(--text-light);font-weight:500}
+.ttag{display:inline-flex;font-size:0.58rem;font-weight:600;letter-spacing:0.09em;text-transform:uppercase;padding:0.14rem 0.42rem;border-radius:100px}
+.tag-web{background:rgba(42,140,126,0.08);color:var(--teal-deep)}
+.tag-copy{background:rgba(232,145,58,0.1);color:#BF360C}
+.tag-video{background:rgba(15,31,46,0.08);color:var(--navy-mid)}
+.tag-publish{background:rgba(10,95,85,0.1);color:var(--teal-deep)}
+.tag-ops{background:rgba(122,150,168,0.12);color:var(--text-mid)}
+.sw-bar{display:flex;align-items:center;gap:0.65rem;padding:0.5rem 0.9rem;background:var(--teal-ultra);border-top:1px solid var(--border-lt)}
+.sw-display{font-family:'Fraunces',serif;font-weight:700;font-size:1rem;color:var(--teal-deep);min-width:4.2rem;letter-spacing:0.02em}
+.sw-display.running{color:var(--teal-mid);animation:swp 1s infinite}
+@keyframes swp{0%,100%{opacity:1}50%{opacity:0.55}}
+.sw-btn{padding:0.25rem 0.7rem;border-radius:100px;font-size:0.7rem;font-weight:600;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+.sw-start{background:var(--teal-deep);color:#fff}
+.sw-start:hover{background:var(--teal-mid)}
+.sw-stop{background:var(--amber);color:#fff}
+.sw-reset{background:transparent;color:var(--text-light);border:1px solid var(--border)}
+.sw-reset:hover{color:var(--text)}
+.sw-logged{font-size:0.65rem;color:var(--teal-mid);font-weight:600;margin-left:auto}
+.tlog{padding:0.5rem 0.9rem;background:#f8fcfb;border-top:1px solid var(--border-lt)}
+.tlog-row{display:flex;gap:0.6rem;align-items:baseline;flex-wrap:wrap}
+.tlog-time{font-family:'Fraunces',serif;font-weight:700;font-size:0.8rem;color:var(--teal-deep);white-space:nowrap}
+.tlog-when{color:var(--text-light);font-size:0.66rem;white-space:nowrap}
+.tlog-note{color:var(--text-mid);font-size:0.75rem;flex:1;font-style:italic}
+.ybanner{background:var(--teal-ultra);border:1px solid var(--border);border-radius:11px;padding:0.85rem 1.1rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:0.85rem;flex-wrap:wrap}
+.yb-t{font-size:0.73rem;font-weight:600;color:var(--teal-deep)}
+.yb-stats{display:flex;gap:1rem}
+.yb-s{text-align:center}
+.yb-sv{font-family:'Fraunces',serif;font-weight:900;font-size:1.1rem;color:var(--navy);line-height:1}
+.yb-sv.g{color:var(--green)}.yb-sv.r{color:var(--red)}
+.yb-sl{font-size:0.57rem;color:var(--text-light);letter-spacing:0.07em;text-transform:uppercase}
+.ybadge{padding:0.22rem 0.75rem;border-radius:100px;font-size:0.66rem;font-weight:700}
+.ybadge.ok{background:var(--green-pale);color:var(--green);border:1px solid rgba(46,125,50,0.18)}
+.ybadge.fail{background:var(--red-pale);color:var(--red);border:1px solid rgba(198,40,40,0.18)}
+.wchart{display:flex;align-items:flex-end;gap:5px;height:48px;margin-top:0.65rem}
+.wcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.wbar{width:100%;border-radius:3px 3px 0 0;transition:height 0.35s,background 0.25s;min-height:3px}
+.wbar.wd{background:var(--teal-mid)}.wbar.wt{background:var(--teal-light)}
+.wbar.wf{background:rgba(198,40,40,0.22)}.wbar.wu{background:var(--border-lt)}
+.wdl{font-size:0.56rem;color:var(--text-light);text-transform:uppercase;letter-spacing:0.04em;text-align:center;flex:1}
+.wdl.today{color:var(--teal-mid);font-weight:700}
+.ci{display:flex;align-items:center;gap:0.5rem;padding:0.48rem 0;border-bottom:1px solid var(--border-lt);cursor:pointer}
+.ci:last-child{border-bottom:none}
+.ci.done .ci-lbl{color:var(--text-light);text-decoration:line-through}
+.cib{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s;background:var(--white)}
+.cib.on{background:var(--teal-deep);border-color:var(--teal-deep)}
+.cib.on::after{content:'';display:block;width:7px;height:4px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+.ci-lbl{font-size:0.8rem;color:var(--text);flex:1}
+.ci-badge{font-size:0.57rem;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;padding:0.12rem 0.36rem;border-radius:100px;background:var(--teal-pale);color:var(--teal-deep)}
+.modal-overlay{position:fixed;inset:0;background:rgba(10,31,28,0.6);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px)}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--white);border-radius:16px;padding:1.5rem;width:100%;max-width:420px;box-shadow:0 24px 60px rgba(0,0,0,0.2)}
+.modal-title{font-family:'Fraunces',serif;font-weight:900;font-size:1.15rem;color:var(--navy);margin-bottom:0.25rem}
+.modal-sub{font-size:0.76rem;color:var(--text-light);margin-bottom:1rem;line-height:1.4}
+.modal-field{margin-bottom:0.8rem}
+.modal-label{font-size:0.67rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--teal-mid);margin-bottom:0.28rem;display:block}
+.modal-input{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:0.52rem 0.72rem;font-family:'DM Sans',sans-serif;font-size:0.86rem;color:var(--text);background:var(--teal-ultra);transition:border-color 0.15s}
+.modal-input:focus{outline:none;border-color:var(--teal-mid)}
+textarea.modal-input{min-height:68px;resize:vertical}
+.modal-when{font-size:0.7rem;color:var(--text-light);margin-bottom:0.4rem}
+.modal-btns{display:flex;gap:0.5rem;margin-top:1rem}
+.btn-primary{flex:1;background:var(--teal-deep);color:#fff;border:none;border-radius:100px;padding:0.58rem 1rem;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background 0.15s}
+.btn-primary:hover{background:var(--teal-mid)}
+.btn-ghost{background:transparent;color:var(--text-mid);border:1.5px solid var(--border);border-radius:100px;padding:0.58rem 1rem;font-size:0.82rem;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-ghost:hover{border-color:var(--text-mid);color:var(--text)}
+.ob-ctr{background:var(--hero-bg);border-radius:12px;padding:1.3rem;text-align:center;position:relative;overflow:hidden}
+.ob-glow{position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(42,140,126,0.14) 0%,transparent 70%);pointer-events:none}
+.ob-v{font-family:'Fraunces',serif;font-weight:900;font-size:3rem;color:#fff;line-height:1;position:relative;z-index:1}
+.ob-v .tgt{font-size:1rem;color:rgba(255,255,255,0.28)}
+.ob-lbl{font-size:0.6rem;color:rgba(255,255,255,0.3);letter-spacing:0.12em;text-transform:uppercase;position:relative;z-index:1;margin-top:0.18rem}
+.ob-btns{display:flex;gap:0.4rem;justify-content:center;margin-top:0.85rem;position:relative;z-index:1}
+.ob-btn{width:36px;height:36px;border-radius:50%;border:none;cursor:pointer;font-size:1.1rem;font-weight:700;transition:all 0.14s;font-family:'Fraunces',serif}
+.ob-p{background:var(--teal-mid);color:#fff}.ob-p:hover{background:var(--teal-light);transform:scale(1.08)}
+.ob-m{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.45)}.ob-m:hover{background:rgba(255,255,255,0.14)}
+.ob-hist{background:var(--white);border:1px solid var(--border-lt);border-radius:12px;padding:1.05rem 1.15rem}
+.ob-ht{font-family:'Fraunces',serif;font-weight:700;font-size:0.92rem;color:var(--navy);margin-bottom:0.6rem}
+.ob-row{display:flex;align-items:center;gap:0.6rem;padding:0.4rem 0;border-bottom:1px solid var(--border-lt)}
+.ob-row:last-child{border-bottom:none}
+.ob-dl{color:var(--text-mid);min-width:2.3rem;font-size:0.78rem}
+.ob-bars{display:flex;gap:3px;flex:1}
+.ob-pip{width:12px;height:12px;border-radius:3px;background:var(--teal-mid)}
+.ob-pip.e{background:var(--border-lt)}
+.ob-cnt{font-family:'Fraunces',serif;font-weight:700;font-size:0.85rem;color:var(--navy);min-width:1.2rem;text-align:right}
+.ob-cnt.ok{color:var(--green)}
+.ob-note-box{font-size:0.7rem;color:var(--text-light);padding:0.6rem 0.85rem;background:var(--teal-ultra);border-radius:7px;margin-top:0.8rem;border:1px solid var(--border-lt)}
+.narea{width:100%;min-height:80px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:0.8rem;color:var(--text);resize:vertical;line-height:1.6}
+.narea:focus{outline:none}
+.narea::placeholder{color:var(--text-light)}
+.mc{background:var(--white);border:1px solid var(--border-lt);border-radius:12px;overflow:hidden;margin-bottom:1rem}
+.mc-hdr{background:var(--hero-bg);padding:0.95rem 1.3rem;display:flex;align-items:center;justify-content:space-between}
+.mc-t{font-family:'Fraunces',serif;font-weight:900;font-size:1rem;color:#fff}
+.mc-s{font-size:0.68rem;color:rgba(255,255,255,0.3);margin-top:0.1rem}
+.mc-badge{font-size:0.58rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:0.22rem 0.6rem;border-radius:100px;background:rgba(75,191,173,0.14);color:var(--teal-light);border:1px solid rgba(75,191,173,0.18)}
+.mc-body{padding:0.95rem 1.3rem}
+.wr{display:flex;align-items:flex-start;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid var(--border-lt)}
+.wr:last-child{border-bottom:none}
+.wl{font-family:'Fraunces',serif;font-weight:700;font-size:0.68rem;color:var(--teal-deep);background:var(--teal-pale);padding:0.18rem 0.48rem;border-radius:100px;white-space:nowrap;border:1px solid var(--border);text-align:center;margin-top:0.08rem}
+.wf{font-size:0.76rem;font-weight:600;color:var(--navy);margin-bottom:0.2rem}
+.wts{font-size:0.72rem;color:var(--text-mid);line-height:1.5}
+.wds{display:flex;flex-wrap:wrap;gap:0.2rem;margin-top:0.35rem}
+.wd{font-size:0.57rem;font-weight:600;padding:0.12rem 0.38rem;border-radius:100px;background:rgba(10,95,85,0.05);color:var(--teal-deep);border:1px solid rgba(10,95,85,0.09)}
+.mc-nums{margin-top:0.7rem;padding:0.55rem 0.8rem;background:var(--teal-ultra);border-radius:7px;border:1px solid var(--border-lt);font-size:0.71rem;color:var(--teal-deep);font-weight:500}
+.povgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.9rem;margin-bottom:1.3rem}
+@media(max-width:660px){.povgrid{grid-template-columns:1fr}}
+.pov{background:var(--hero-bg);border-radius:12px;padding:1.2rem;border:1px solid rgba(75,191,173,0.09);position:relative;overflow:hidden}
+.pov-n{font-family:'Fraunces',serif;font-weight:900;font-size:2.7rem;color:rgba(75,191,173,0.07);position:absolute;top:0.3rem;right:0.75rem;line-height:1}
+.pov-t{font-family:'Fraunces',serif;font-weight:700;font-size:0.9rem;color:#fff;line-height:1.33;position:relative;z-index:1}
+.pyrow{display:flex;align-items:center;gap:0.8rem;padding:0.6rem 0.8rem;border-radius:8px;margin-bottom:0.35rem;background:var(--teal-ultra);border:1px solid var(--border-lt)}
+.pyf{font-weight:600;font-size:0.8rem;color:var(--navy);width:120px;flex-shrink:0}
+.pyq{font-size:0.72rem;color:var(--teal-deep);font-weight:600;width:90px;flex-shrink:0}
+.pybw{flex:1;height:4px;background:var(--border);border-radius:100px;overflow:hidden}
+.pyb{height:100%;background:linear-gradient(90deg,var(--teal-mid),var(--teal-light));border-radius:100px}
+.rtbl{width:100%;border-collapse:collapse;font-size:0.76rem}
+.rtbl th{background:var(--hero-bg);color:rgba(255,255,255,0.4);font-size:0.57rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;padding:0.48rem 0.6rem;text-align:left}
+.rtbl td{padding:0.48rem 0.6rem;border-bottom:1px solid var(--border-lt);color:var(--text-mid);vertical-align:top}
+.rtbl tr:last-child td{border-bottom:none}
+.rtbl tr:hover td{background:var(--teal-ultra)}
+.rday{font-weight:600;color:var(--navy)}
+.gcal-btn{display:inline-flex;align-items:center;gap:0.4rem;background:var(--teal-deep);color:#fff;border:none;border-radius:100px;padding:0.38rem 0.88rem;font-size:0.73rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.gcal-btn:hover{background:var(--teal-mid)}
+.cal-ev{display:flex;align-items:center;gap:0.65rem;padding:0.5rem 0;border-bottom:1px solid var(--border-lt)}
+.cal-ev:last-child{border-bottom:none}
+.cal-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.cal-t{font-size:0.68rem;font-weight:600;color:var(--teal-mid);min-width:3rem;white-space:nowrap}
+.cal-n{font-size:0.8rem;color:var(--text);flex:1}
+.cal-empty{font-size:0.8rem;color:var(--text-light);padding:0.85rem 0;text-align:center}
+.toast{position:fixed;bottom:1.2rem;right:1.2rem;z-index:999;background:var(--teal-deep);color:#fff;padding:0.52rem 0.95rem;border-radius:100px;font-size:0.74rem;font-weight:600;box-shadow:0 6px 22px rgba(10,95,85,0.32);transform:translateY(70px);opacity:0;transition:all 0.25s ease;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:100px}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">Craft<span>Scale</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab" onclick="showPage('dash',this)">Dashboard</button>
+    <button class="nav-tab active" onclick="showPage('today',this)">Dnes</button>
+    <button class="nav-tab" onclick="showPage('tmr',this)">Zítra</button>
+    <button class="nav-tab" onclick="showPage('week',this)">Tento týden</button>
+    <button class="nav-tab" onclick="showPage('months',this)">Plán 6M</button>
+    <button class="nav-tab" onclick="showPage('sys',this)">Systém</button>
+    <button class="nav-tab ob-tab" onclick="showPage('ob',this)">Outbound</button>
+  </div>
+  <div class="nav-right">
+    <div class="streak-pill"><b id="sNum">0</b><small>🔥</small></div>
+    <div class="day-pill" id="dayPill">Den 1/180</div>
+  </div>
+</nav>
+
+<!-- MODAL: Dokončit task -->
+<div class="modal-overlay hidden" id="modal">
+  <div class="modal">
+    <div class="modal-title">Dokončit task</div>
+    <div class="modal-sub" id="modal-task-name">—</div>
+    <div class="modal-field">
+      <label class="modal-label">Reálně strávený čas</label>
+      <input class="modal-input" type="text" id="modal-time" placeholder="např. 52 min nebo 1h 10min">
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Poznámka (jak to šlo)</label>
+      <textarea class="modal-input" id="modal-note" placeholder="Volitelné — co se dělo, co příště jinak..."></textarea>
+    </div>
+    <div class="modal-when" id="modal-when"></div>
+    <div class="modal-btns">
+      <button class="btn-ghost" onclick="closeModal()">Zrušit</button>
+      <button class="btn-primary" onclick="confirmComplete()">Uložit & Dokončit ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: No-Negotiables -->
+<div class="modal-overlay hidden" id="modal-nn">
+  <div class="modal">
+    <div class="modal-title">3 No-Negotiables</div>
+    <div class="modal-sub">Co musí být dnes hotovo. Tato pole nastav každý večer na zítřek.</div>
+    <div class="modal-field"><label class="modal-label">No-Negotiable #1</label><input class="modal-input" type="text" id="nn-i1" placeholder="Musí být hotovo..."></div>
+    <div class="modal-field"><label class="modal-label">No-Negotiable #2</label><input class="modal-input" type="text" id="nn-i2" placeholder="Musí být hotovo..."></div>
+    <div class="modal-field"><label class="modal-label">No-Negotiable #3</label><input class="modal-input" type="text" id="nn-i3" placeholder="Musí být hotovo..."></div>
+    <div class="modal-btns">
+      <button class="btn-ghost" onclick="closeNNModal()">Zrušit</button>
+      <button class="btn-primary" onclick="saveNN()">Uložit</button>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dash">
+  <div class="hero-strip"><div class="hglow"></div><div class="hgrid"></div>
+    <div class="hinner">
+      <div class="eyebrow"><div class="edot"></div><span id="d-date">180-Day Challenge</span></div>
+      <h1>Dobrý <span class="ac" id="d-greet">den</span>, Adam</h1>
+      <p id="d-sub">Tady je tvůj přehled.</p>
+      <div class="hmeta" id="d-meta"></div>
+    </div>
+  </div>
+  <div class="container"><div class="section">
+    <div id="d-yday" style="margin-bottom:0.9rem"></div>
+    <div class="g4" id="d-stats" style="margin-bottom:0.9rem"></div>
+    <div class="g2" style="margin-bottom:0.9rem">
+      <div class="card cp">
+        <div class="ct">Tento týden</div><div class="cs">Zelená = 85%+ splněno</div>
+        <div class="wchart" id="d-wchart"></div>
+        <div id="d-wdays" style="display:flex;gap:5px;margin-top:0.32rem"></div>
+      </div>
+      <div class="card cp">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem">
+          <div><div class="ct">Dnes v kalendáři</div><div class="cs" id="d-caldl"></div></div>
+          <div style="display:flex;gap:0.4rem">
+            <button class="gcal-btn" onclick="exportIcal()" title="Exportuj celý měsíc jako .ics">📅 Export</button>
+            <button class="gcal-btn" onclick="addGCalToday()" title="Přidej dnešní tasky do Google Calendar">+ Google Cal</button>
+          </div>
+        </div>
+        <div id="d-calev"></div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card cp"><div class="sh"><div class="sh-t">Dodělej z včerejška</div></div><div id="d-rollup"></div></div>
+      <div class="card cp"><div class="sh"><div class="sh-t">Dnešní progress</div></div><div id="d-todayprog"></div></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- DNES -->
+<div class="page" id="page-today">
+  <div class="hero-strip"><div class="hglow"></div><div class="hgrid"></div>
+    <div class="hinner">
+      <div class="eyebrow"><div class="edot"></div><span id="t-eye">6. března 2026 — Den 1 / 180</span></div>
+      <h1>Web <span class="ac">Launch Day</span></h1>
+      <p>Dnes jde web live. Bloky po 45 minutách.</p>
+      <div class="hmeta">
+        <div class="hm"><div class="hm-v ac" id="t-done">0</div><div class="hm-l">Hotovo</div></div>
+        <div class="hm"><div class="hm-v" id="t-total">13</div><div class="hm-l">Tasků</div></div>
+        <div class="hm"><div class="hm-v ac" id="t-pct">0%</div><div class="hm-l">Progress</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="container"><div class="section">
+    <div id="t-yday"></div>
+    <div class="nn-section"><div class="nn-glow"></div>
+      <div class="nn-header">
+        <div><div class="nn-title">3 No-Negotiables</div><div class="nn-sub">Co musí být dnes hotovo bez ohledu na cokoliv</div></div>
+        <div style="display:flex;align-items:center;gap:0.5rem">
+          <div class="nn-badge" id="nn-count-badge">0 / 3</div>
+          <button class="nn-edit-btn" onclick="openNNModal()">Upravit</button>
+        </div>
+      </div>
+      <div class="nn-items" id="nn-items"></div>
+    </div>
+    <div class="dhdr"><div class="dhdr-g"></div>
+      <div><div class="dhdr-t">Web Sprint — 6. března 2026</div><div class="dhdr-s">Den 1 · 13 bloků po 45 min</div></div>
+      <div style="display:flex;align-items:center;gap:0.5rem;position:relative;z-index:1">
+        <div class="pbar"><div class="pfill" id="t-pbar" style="width:0%"></div></div>
+        <div class="ppct" id="t-ppct">0%</div>
+      </div>
+    </div>
+    <div id="t-list"></div>
+    <div style="margin-top:1.5rem">
+      <div class="sh"><div class="sh-t">Web Content Checklist</div></div>
+      <div class="g2">
+        <div class="card cp"><div class="ct" style="margin-bottom:0.65rem">Stránky & Copy</div><div id="wcl"></div></div>
+        <div class="card cp"><div class="ct" style="margin-bottom:0.65rem">Technické</div><div id="wcr"></div></div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ZÍTRA -->
+<div class="page" id="page-tmr">
+  <div class="hero-strip"><div class="hglow"></div><div class="hgrid"></div>
+    <div class="hinner">
+      <div class="eyebrow"><div class="edot"></div><span>7. března 2026 — Den 2</span></div>
+      <h1>Zítra — <span class="ac">LinkedIn Sprint</span></h1>
+      <p>LinkedIn profil, Post #1, GHL setup.</p>
+    </div>
+  </div>
+  <div class="container"><div class="section">
+    <div class="dhdr"><div class="dhdr-g"></div>
+      <div><div class="dhdr-t">Neděle 7.3.2026 — LinkedIn Sprint</div><div class="dhdr-s">Den 2 · Bloky po 45 min</div></div>
+      <div style="display:flex;align-items:center;gap:0.5rem;position:relative;z-index:1">
+        <div class="pbar"><div class="pfill" id="tmr-pbar" style="width:0%"></div></div>
+        <div class="ppct" id="tmr-ppct">0%</div>
+      </div>
+    </div>
+    <div id="tmr-list"></div>
+  </div></div>
+</div>
+
+<!-- TÝDEN 1 -->
+<div class="page" id="page-week">
+  <div class="hero-strip"><div class="hglow"></div><div class="hgrid"></div>
+    <div class="hinner">
+      <div class="eyebrow"><div class="edot"></div><span>Aktuální týden</span></div>
+      <h1>Tento <span class="ac">Týden</span></h1>
+      <p>Aktuální týden — vždy zobrazí správné dny.</p>
+    </div>
+  </div>
+  <div class="container"><div class="section" id="week-cont"></div></div>
+</div>
+
+<!-- 6M PLÁN -->
+<div class="page" id="page-months">
+  <div class="hero-strip"><div class="hglow"></div><div class="hgrid"></div>
+    <div class="hinner">
+      <div class="eyebrow"><div class="edot"></div><span>Roadmap</span></div>
+      <h1>Plán <span class="ac">6 měsíců</span></h1>
+      <p>Foundation → Momentum → Výsledky → Growth & Ads</p>
+    </div>
+  </div>
+  <div class="container"><div class="section" id="months-cont"></div></div>
+</div>
+
+<!-- SYSTÉM -->
+<div class="page" id="page-sys">
+  <div class="hero-strip"><div class="hglow"></div><div class="hgrid"></div>
+    <div class="hinner">
+      <div class="eyebrow"><div class="edot"></div><span>Operační manuál</span></div>
+      <h1>Systém & <span class="ac">Rutina</span></h1>
+      <p>3 POV, content pyramida, týdenní rozvrh.</p>
+    </div>
+  </div>
+  <div class="container"><div class="section">
+    <div class="sh"><div class="sh-t">Tři Core POV</div></div>
+    <div class="povgrid">
+      <div class="pov"><div class="pov-n">1</div><div class="pov-t">Agentura je buď součást tvého týmu — nebo vůbec nic</div></div>
+      <div class="pov"><div class="pov-n">2</div><div class="pov-t">Rychlý růst bez procesů ti zlomí vaz</div></div>
+      <div class="pov"><div class="pov-n">3</div><div class="pov-t">Reklama bez systému je nejdražší věc co můžeš udělat</div></div>
+    </div>
+    <div class="sh" style="margin-top:1.4rem"><div class="sh-t">Content Pyramida</div></div>
+    <div class="card cp" style="margin-bottom:1.4rem">
+      <div class="pyrow"><div class="pyf">YouTube Long Form</div><div class="pyq">1× / 2 týdny</div><div class="pybw"><div class="pyb" style="width:40%"></div></div></div>
+      <div class="pyrow"><div class="pyf">Reels / Shorts</div><div class="pyq">2–3× / týden</div><div class="pybw"><div class="pyb" style="width:85%"></div></div></div>
+      <div class="pyrow"><div class="pyf">LinkedIn Post</div><div class="pyq">1× / týden</div><div class="pybw"><div class="pyb" style="width:30%"></div></div></div>
+      <div class="pyrow"><div class="pyf">Email Newsletter</div><div class="pyq">1× / 2 týdny</div><div class="pybw"><div class="pyb" style="width:25%"></div></div></div>
+    </div>
+    <div class="sh"><div class="sh-t">Týdenní Rutina</div><div class="sh-c">15–20h / týden</div></div>
+    <div class="card cp">
+      <table class="rtbl">
+        <thead><tr><th>Den</th><th>Ráno</th><th>Dopoledne</th><th>Odpoledne</th><th>Večer</th></tr></thead>
+        <tbody>
+          <tr><td class="rday">Pondělí</td><td>LinkedIn review</td><td>Content produkce</td><td>Strategy & web</td><td>Planning</td></tr>
+          <tr><td class="rday">Úterý</td><td>YT script / filming</td><td>Filming / Editing</td><td>Web / Funnel</td><td>Post draft</td></tr>
+          <tr><td class="rday">Středa</td><td>Content (Reels/YT)</td><td>LinkedIn engagement</td><td>Analytika</td><td>Learning</td></tr>
+          <tr><td class="rday">Čtvrtek</td><td>Copy / Lead magnet</td><td>Email sequence</td><td>YT editace</td><td>Post live</td></tr>
+          <tr><td class="rday">Pátek</td><td>Weekly review</td><td>Content na příští týden</td><td>Admin / OPS</td><td>Regenerace</td></tr>
+          <tr><td class="rday">Sobota</td><td>Optional: YT filming</td><td>—</td><td>—</td><td>Volno</td></tr>
+          <tr><td class="rday">Neděle</td><td>Weekly plan (20 min)</td><td>—</td><td>—</td><td>Volno</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div></div>
+</div>
+
+<!-- OUTBOUND -->
+<div class="page" id="page-ob">
+  <div class="hero-strip" style="background:#0F1F2E"><div class="hglow"></div><div class="hgrid"></div>
+    <div class="hinner">
+      <div class="eyebrow" style="background:rgba(30,52,72,0.5);border-color:rgba(122,150,168,0.18)"><div class="edot" style="background:var(--text-light)"></div><span style="color:var(--text-light)">Privátní — interní metrika</span></div>
+      <h1>Outbound <span class="ac">Tracker</span></h1>
+      <p>Denní cíl: 5 kontaktů. Nezveřejňovat.</p>
+    </div>
+  </div>
+  <div class="container"><div class="section">
+    <div class="g2" style="margin-bottom:0.9rem">
+      <div class="ob-ctr"><div class="ob-glow"></div>
+        <div class="ob-v" id="ob-v">0<span class="tgt"> / 5</span></div>
+        <div class="ob-lbl">Dnes — kontakty</div>
+        <div class="ob-btns">
+          <button class="ob-btn ob-m" onclick="obc(-1)">−</button>
+          <button class="ob-btn ob-p" onclick="obc(1)">+</button>
+        </div>
+      </div>
+      <div class="ob-hist"><div class="ob-ht">Posledních 7 dní</div><div id="ob-hist"></div>
+        <div class="ob-note-box">Privátní tracker — nezahrnuto ve veřejném reportingu.</div>
+      </div>
+    </div>
+    <div class="card cp"><div class="ct" style="margin-bottom:0.65rem">Poznámky & pipeline</div>
+      <textarea class="narea" id="ob-notes" placeholder="Kdo, kdy, co, follow-up..." rows="6"></textarea>
+    </div>
+  </div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+const START_DATE='2026-03-06';
+const THRESHOLD=85;
+
+// ── DATA ─────────────────────────────────────────
+const DAY1=[
+  {id:'d1t1',time:'08:00–08:45',text:'SETUP & ORIENTACE: Zkontroluj doménu, hosting, přihlašovací údaje. Otevři builder (Webflow / Framer / WordPress). Rozplánuj strukturu: Homepage | Services | Über mich | Kontakt. Připrav prázdné dokumenty na copy.',tag:'WEB'},
+  {id:'d1t2',time:'08:45–09:30',text:'HOMEPAGE COPY — ČÁST 1: Napiš hlavní headline a subheadline v němčině. Headline = problém, subheadline = řešení. Příklad: "Dein Marketing läuft — aber die Kunden kommen nicht?" / "Ich baue das System das das ändert." CTA: "Kostenloses Erstgespräch".',tag:'COPY'},
+  {id:'d1t3',time:'09:30–10:00',text:'PAUZA — 30 min. Povinná. Projdi se, dej si kávu. Mozek potřebuje reset před dalším copy blokem.',tag:'OPS'},
+  {id:'d1t4',time:'10:00–10:45',text:'HOMEPAGE COPY — ČÁST 2: Sekce "Für wen?" — popsat přesně coaches a Berater v DACH. Sekce "Was bekommst du?" — systém, ne agentura. Sekce "Wie arbeiten wir?" — 3 kroky max. Vše v němčině, krátce a jasně.',tag:'COPY'},
+  {id:'d1t5',time:'10:45–11:30',text:'SERVICES PAGE: Definuj 2–3 service packages. Každý má: název (silné, systémové), popis (1–2 věty), výsledek (ne features). Návrhy: "Inbound Fundament" | "Content & Funnel System" | "Done-for-you Komplett".',tag:'COPY'},
+  {id:'d1t6',time:'11:30–12:15',text:'ÜBER MICH PAGE: Napiš svůj příběh v němčině. Gastro/operations background = differentiator. Proč systémové myšlení funguje v marketingu. Jedna silná fotka. Podpis: "Ich baue keine Träume. Ich baue Systeme." Authenticity > perfection.',tag:'COPY'},
+  {id:'d1t7',time:'12:15–13:00',text:'PAUZA NA OBĚD — 45 min. Jídlo, odpočinek, žádná obrazovka.',tag:'OPS'},
+  {id:'d1t8',time:'13:00–13:45',text:'DESIGN & BUILD — ČÁST 1: Vlož homepage copy do builderu. Typografie: Fraunces nebo serif pro headlines, sans-serif pro body. Barvy: max 2 akcenty. Hero sekce musí být hotová a funkční na mobilu.',tag:'WEB'},
+  {id:'d1t9',time:'13:45–14:30',text:'DESIGN & BUILD — ČÁST 2: Vlož Services a Über mich stránku. Přidej kontaktní formulář: Jméno | Email | Co řešíš? | Odeslat. Přidej Calendly link jako CTA na každé stránce.',tag:'WEB'},
+  {id:'d1t10',time:'14:30–15:00',text:'PAUZA — 30 min. Povinná. Vstát od počítače.',tag:'OPS'},
+  {id:'d1t11',time:'15:00–15:45',text:'TECHNICKÝ CHECKLIST: SSL certifikát aktivní ✓ | Meta title pro každou stránku ✓ | Meta description ✓ | OG tags ✓ | Favicon ✓ | Google Analytics nebo Plausible ✓ | Kontaktní formulář otestovaný ✓ | 404 stránka ✓ | Mobile responsivita ✓',tag:'WEB'},
+  {id:'d1t12',time:'15:45–16:30',text:'SEO & RYCHLOST: PageSpeed Insights test. Obrázky zkomprimovat (TinyPNG). Alt texty na všechny obrázky. Zkontroluj heading hierarchii H1→H2→H3. Robots.txt a sitemap.xml přidat.',tag:'WEB'},
+  {id:'d1t13',time:'16:30–17:15',text:'GO LIVE + DOKUMENTACE: Pushnout web live. Screenshoty homepage, services, über mich. LinkedIn story nebo post: "Tag 1 / 180 — web ist live." Toto je první veřejný důkaz 180-Day Inbound Challenge. Ulož URL webu.',tag:'PUBLISH'},
+];
+
+const DAY2=[
+  {id:'d2t1',time:'08:00–08:45',text:'LINKEDIN — HEADLINE: Aktualizuj headline. Návrh: "Ich baue Marketing- & Vertriebssysteme für Coaches & Berater im DACH-Raum | CraftScale". Zkontroluj čistotu URL profilu.',tag:'COPY'},
+  {id:'d2t2',time:'08:45–09:30',text:'LINKEDIN — ABOUT SEKCE: Napiš About sekci v němčině (3–4 odstavce). Struktura: Problém → Tvoje cesta (gastro, VHS Creative) → Řešení (CraftScale) → CTA (web, booking). Max 2000 znaků.',tag:'COPY'},
+  {id:'d2t3',time:'09:30–10:00',text:'PAUZA — 30 min.',tag:'OPS'},
+  {id:'d2t4',time:'10:00–10:45',text:'LINKEDIN — FEATURED & EXPERIENCE: Featured sekce: přidej odkaz na web + screenshoty webu. Experience: aktualizuj CraftScale s popisem. Zkontroluj Skills, Education. Profesionální fotka.',tag:'WEB'},
+  {id:'d2t5',time:'10:45–11:30',text:'POST #1 — DRAFT: Kontrariánský hook. Formát: Hook (1 silný řádek co popírá konvenční moudrost) → Rozvinutí (3–5 řádků) → Konkrétní příklad → CTA otázka. Téma: proč "více obsahu" není řešení. Uložit jako draft.',tag:'COPY'},
+  {id:'d2t6',time:'11:30–12:15',text:'POST #1 — EDITACE & PUBLISH: Projdi post znovu. Hook dostatečně provokativní? 3–5 hashtagů (německy). Publikuj. Odpovídej na komentáře do 2 hodin.',tag:'PUBLISH'},
+  {id:'d2t7',time:'12:15–13:00',text:'PAUZA NA OBĚD — 45 min.',tag:'OPS'},
+  {id:'d2t8',time:'13:00–13:45',text:'GHL SETUP: Vytvoř workspace v GoHighLevel. Pipeline: Lead → Kontaktován → Kvalifikován → Call → Klient. Propoj kontaktní formulář z webu s GHL.',tag:'WEB'},
+  {id:'d2t9',time:'13:45–14:30',text:'CONTENT PIPELINE V NOTION: Tabulka: Téma | Formát | Status | Datum publikace | Link. Naplň prvními 8 nápady. Zaměř se na diagnózu problémů — to funguje nejlépe na začátku.',tag:'OPS'},
+];
+
+// ── MONTHLY SCHEDULE — Dny 3–30 ─────────────────
+// Týdenní šablona (opakuje se každý týden):
+// Po: LinkedIn + engagement
+// Út: Filming / Editing
+// St: Content produkce + analytika  
+// Čt: Copy / Email / Funnel
+// Pá: Review + plánování
+// So: Content nebo web (lehčí)
+// Ne: Planning 20min + volno
+
+const SCHEDULE = {
+  // Den 1 = Pá 6.3. | Den 2 = So 7.3. | Den 3 = Ne 8.3. | Den 4 = Po 9.3.
+  // Den 5 = Út 10.3. | Den 6 = St 11.3. | Den 7 = Čt 12.3. | Den 8 = Pá 13.3.
+  // Den 9 = So 14.3. | Den 10 = Ne 15.3. | Den 11 = Po 16.3. ...
+
+  2: {title:'Sobota — Content Batch', sub:'7.3. (So) — Reel #1, Post draft', tasks:[
+    {id:'d2bx1',time:'09:00–09:45',text:'REEL #1 SKRIPT: Vezmi nejsilnější myšlenku z včerejšího webu nebo launch dne a napiš 45sekundový Reel skript. Hook do 3 sekund. Jedna myšlenka = jeden Reel.',tag:'COPY'},
+    {id:'d2bx2',time:'09:45–10:30',text:'REEL #1 FILMING + EDITACE: Natoč vertikálně (9:16). Titulky povinné. Export 1080×1920.',tag:'VIDEO'},
+    {id:'d2bx3',time:'10:45–11:30',text:'POST #2 DRAFT — LAUNCH STORY: Napiš post o spuštění webu. "Heute ist Tag 1 / 180 meiner Inbound Challenge. Mein Ziel: in 180 Tagen ausschließlich durch Inbound Marketing einen Kunden gewinnen." Reálná čísla, reálný start.',tag:'COPY'},
+    {id:'d2bx4',time:'11:30–12:00',text:'WEB KONTROLA: Projdi web ještě jednou. Kontaktní formulář funkční? Calendly link živý? Mobile ok? Oprav co vidíš.',tag:'WEB'},
+  ]},
+  3: {title:'Neděle — Planning', sub:'8.3. (Ne) — Planning + publish', tasks:[
+    {id:'d3nx1',time:'16:00–16:20',text:'WEEKLY PLANNING (20 min): Naplánuj týden 1 (Den 4–8). Potvrď 3 No-Negotiables na pondělí. Co je absolutní priorita tohoto týdne?',tag:'OPS'},
+    {id:'d3nx2',time:'16:20–16:45',text:'REEL #1 PUBLISH + POST #2 PUBLISH: Nahraj Reel, publikuj Post #2. Odpověz na všechny komentáře z pátku a soboty.',tag:'PUBLISH'},
+  ]},
+  4: {title:'LinkedIn Sprint', sub:'9.3. (Po) — Profil + engagement + Post', tasks:[
+    {id:'d4t1',time:'08:30–09:15',text:'LINKEDIN — HEADLINE: Aktualizuj headline. Návrh: "Ich baue Marketing- & Vertriebssysteme für Coaches & Berater im DACH-Raum | CraftScale". Zkontroluj čistotu URL profilu.',tag:'COPY'},
+    {id:'d4t2',time:'09:15–10:00',text:'LINKEDIN — ABOUT SEKCE: Napiš About sekci v němčině (3–4 odstavce). Struktura: Problém → Tvoje cesta (gastro, VHS Creative) → Řešení (CraftScale) → CTA (web, booking). Max 2000 znaků.',tag:'COPY'},
+    {id:'d4t3',time:'10:15–11:00',text:'LINKEDIN — FEATURED & EXPERIENCE: Featured sekce: přidej odkaz na web + screenshoty webu. Experience: aktualizuj CraftScale s popisem. Profesionální fotka.',tag:'WEB'},
+    {id:'d4t4',time:'11:00–11:45',text:'POST #3 DRAFT — KONTRARIÁNSKÝ HOOK: Hook (1 silný řádek co popírá konvenční moudrost) → Rozvinutí → Konkrétní příklad → CTA otázka. Téma: proč "více obsahu" není řešení. Uložit jako draft.',tag:'COPY'},
+    {id:'d4t5',time:'13:00–13:45',text:'POST #3 PUBLISH: Finalizuj a publikuj. Nastav připomínku reagovat na komentáře za 2 hodiny.',tag:'PUBLISH'},
+    {id:'d4t6',time:'13:45–14:30',text:'LINKEDIN ENGAGEMENT: Komentáře na 10 relevantních DACH profilů. Min 2 věty, konkrétní perspektiva. Žádné "Skvělý post!"',tag:'PUBLISH'},
+  ]},
+  5: {title:'YouTube Filming Day', sub:'10.3. (Út) — Skript + Filming', tasks:[
+    {id:'d5t1',time:'08:30–09:15',text:'YT SKRIPT FINALIZACE: Dokonči skript pro Video #1. "Warum dein Marketing nicht funktioniert." Přečti nahlas — kde se zadrhneš = přepiš. Max 12 minut hotového videa.',tag:'COPY'},
+    {id:'d5t2',time:'09:15–10:00',text:'SETUP PRO FILMING: Osvětlení (okno zepředu nebo ring light), pozadí (čisté), zvuk (ticho + mikrofon). Testovací záběr 30 sekund — zkontroluj.',tag:'VIDEO'},
+    {id:'d5t3',time:'10:15–11:00',text:'FILMING — ČÁST 1: Natoč intro + první 2 sekce skriptu. Nedělej perfektní takes — dělej hotové takes. Pokud se sekneš, pokračuj od začátku věty.',tag:'VIDEO'},
+    {id:'d5t4',time:'11:00–11:45',text:'FILMING — ČÁST 2: Dotoč zbytek. B-roll pokud potřebuješ. Zápisky co je použitelné.',tag:'VIDEO'},
+    {id:'d5t5',time:'13:00–13:45',text:'ZÁKLADNÍ STŘIH: Importuj záběry. Vyřež pauzy a seky. Jen hrubý střih. Délka po střihu: max 12 min.',tag:'VIDEO'},
+    {id:'d5t6',time:'13:45–14:30',text:'LINKEDIN ENGAGEMENT: Denní 10 komentářů. Toto je denní rituál — nikdy nevynechávat.',tag:'PUBLISH'},
+  ]},
+  6: {title:'Content Editing + Funnel', sub:'11.3. (St) — YT editace + lead magnet', tasks:[
+    {id:'d6t1',time:'08:30–09:15',text:'YT EDITACE — ZVUK & TITULKY: Vyčisti zvuk (remove noise v DaVinci nebo CapCut). Přidej titulky — zvyšují watch time o 15–40%.',tag:'VIDEO'},
+    {id:'d6t2',time:'09:15–10:00',text:'YT THUMBNAIL: Vytvoř v Canva. Tvář + emoce, max 3–4 slova, kontrast. Testuj jak vypadá na mobilu. 1280×720px.',tag:'PUBLISH'},
+    {id:'d6t3',time:'10:15–11:00',text:'LEAD MAGNET DESIGN: PDF v Canva. Cover page + 5 stránek obsahu "5 Systeme die dein Marketing automatisieren." Jednoduchý design. Export jako PDF.',tag:'WEB'},
+    {id:'d6t4',time:'11:00–11:45',text:'GHL LANDING PAGE — LIVE: Nahraj PDF do GHL. Aktivuj opt-in formulář (jméno + email). Otestuj celý flow: formulář → email → PDF. Zkontroluj na mobilu.',tag:'WEB'},
+    {id:'d6t5',time:'13:00–13:45',text:'POST #4 DRAFT — DIAGNÓZA: "3 Gründe warum Coaches kein System haben." Čísla + krátké body. Konec bez řešení — curiosity gap.',tag:'COPY'},
+    {id:'d6t6',time:'13:45–14:30',text:'POST #4 PUBLISH + LINKEDIN ENGAGEMENT: Publikuj Post #4 + 10 komentářů.',tag:'PUBLISH'},
+  ]},
+  7: {title:'Copy & Email Den', sub:'12.3. (Čt) — Email sequence', tasks:[
+    {id:'d7t1',time:'08:30–09:15',text:'EMAIL #1 WELCOME: Po opt-inu. Díky → Co dostaneš → Kdo jsem (2 věty) → CTA (web, booking). Napiš v němčině.',tag:'COPY'},
+    {id:'d7t2',time:'09:15–10:00',text:'EMAIL #2 — CASE STUDY / PŘÍBĚH: Konkrétní situace → co se stalo → co to naučilo → jak aplikuješ. Max 250 slov.',tag:'COPY'},
+    {id:'d7t3',time:'10:15–11:00',text:'EMAIL #3 — NÁMITKY FAQ: "Die häufigsten Fragen die ich bekomme." 3–5 otázek s odpověďmi. Soft CTA na booking.',tag:'COPY'},
+    {id:'d7t4',time:'11:00–11:45',text:'GHL EMAIL AUTOMATION: Email #1 ihned, #2 za 2 dny, #3 za 5 dní. Otestuj celý flow na vlastním emailu.',tag:'WEB'},
+    {id:'d7t5',time:'13:00–13:45',text:'YT VIDEO FINALIZACE: Color grade, intro karta (3s), end screen s CTA (20s). Export 1080p.',tag:'VIDEO'},
+    {id:'d7t6',time:'13:45–14:30',text:'LINKEDIN ENGAGEMENT: 10 komentářů — dnes fokus na profily s 5000+ followers v DACH.',tag:'PUBLISH'},
+  ]},
+  8: {title:'Weekly Review & Planning', sub:'13.3. (Pá) — Review T1 + Upload', tasks:[
+    {id:'d8t1',time:'08:30–09:15',text:'YT #1 UPLOAD: Nahraj na YouTube. Popis v němčině 200+ slov. Tagy: coaching system, marketing automatisierung, DACH. Thumbnail. Chapters. Publish nebo premiere.',tag:'PUBLISH'},
+    {id:'d8t2',time:'09:15–10:00',text:'WEEKLY REVIEW — ČÍSLA: Zapiš do Notion: LI followers start vs teď, dosah postů #1–#4, web návštěvy, opt-ins, YT subscribers. Bez analýzy — jen čísla.',tag:'OPS'},
+    {id:'d8t3',time:'10:15–11:00',text:'WEEKLY REVIEW — ANALÝZA: Co funguje? Který post měl nejvyšší engagement a proč? Co budeš dělat víc příští týden? 3 konkrétní závěry do Notion.',tag:'OPS'},
+    {id:'d8t4',time:'11:00–11:45',text:'PLÁN PŘÍŠTÍHO TÝDNE: 5 postů (témata + formát). 1 YT video (téma + filming datum). No-Negotiables na pondělí.',tag:'OPS'},
+    {id:'d8t5',time:'13:00–13:45',text:'GHL SETUP — PIPELINE: Přidej 5 reálných potenciálních kontaktů. Jméno, LinkedIn URL, poznámka proč jsou relevantní. Fáze: Lead.',tag:'OPS'},
+    {id:'d8r1',time:'14:30–14:50',text:'CLAUDE RESEARCH BRIEFING: Napiš Claudovi "Dej mi páteční briefing" — dostaneš 3 DACH marketing trendy, 2 content nápady, 1 datový insight pro příští týden. Ulož výstupy do Notion Content Hub → Research.',tag:'OPS'},
+    {id:'d8t6',time:'13:45–14:30',text:'POST #5 DRAFT — POV: Silný názor. "Unpopular opinion: většina marketing agentur škodí svým klientům." Vysvětlit proč s příklady.',tag:'COPY'},
+  ]},
+  9: {title:'Sobota — Batch Production', sub:'14.3. (So) — Reel + post batch', tasks:[
+    {id:'d9t1',time:'09:00–09:45',text:'REEL #2 SKRIPT: Vezmi nejsilnější minutu z YT #1 a přepiš do Reel formátu. 45 sec, jeden nápad, silný hook do 3 sec.',tag:'COPY'},
+    {id:'d9t2',time:'09:45–10:30',text:'REEL #2 FILMING + EDITACE: Natoč, edituj, titulky, export.',tag:'VIDEO'},
+    {id:'d9t3',time:'10:45–11:30',text:'POST #5 EDITACE: Finalizuj POV post z pátku. Odstraň první větu (obvykle zbytečná). Hook funguje bez kontextu?',tag:'COPY'},
+    {id:'d9t4',time:'11:30–12:15',text:'CONTENT CALENDAR T2: Naplánuj posty na příští týden v Notion. Datum, čas, téma, formát.',tag:'OPS'},
+  ]},
+  10: {title:'Neděle — Planning T2', sub:'15.3. (Ne) — Planning + publish', tasks:[
+    {id:'d10t1',time:'16:00–16:20',text:'WEEKLY PLANNING T2: Potvrď plán. No-Negotiables na pondělí. Zkontroluj co potřebuješ připravit na filming úterý.',tag:'OPS'},
+    {id:'d10t2',time:'16:20–16:45',text:'REEL #2 PUBLISH + POST #5 PUBLISH: Nahraj Reel, publikuj Post #5. Odpověz na víkendové komentáře.',tag:'PUBLISH'},
+  ]},
+  11: {title:'LinkedIn Authority Sprint', sub:'16.3. (Po) — Engagement + Post #6', tasks:[
+    {id:'d11t1',time:'08:30–09:15',text:'LINKEDIN ENGAGEMENT: 10 komentářů. Cíl: 3 komentáře na postech ideálních klientů — coaches 5–10 let zkušeností, DACH, aktivní na LI.',tag:'PUBLISH'},
+    {id:'d11t2',time:'09:15–10:00',text:'DM FOLLOW-UP: Zkontroluj přijaté connection requests. Pošli úvodní zprávu — zájem o jejich práci, konkrétní otázka. Žádný pitch.',tag:'PUBLISH'},
+    {id:'d11t3',time:'10:15–11:00',text:'POST #6 DRAFT — ČÍSLA/DATA: "Ich habe X gemacht und das ist passiert." Konkrétní čísla. Data > obecné tvrzení.',tag:'COPY'},
+    {id:'d11t4',time:'11:00–11:45',text:'POST #6 PUBLISH.',tag:'PUBLISH'},
+    {id:'d11t5',time:'13:00–13:45',text:'YT VIDEO #2 TÉMA & OUTLINE: Vyber téma. Návrh: "Das perfekte Erstgespräch" nebo "Warum Content allein keine Kunden bringt." Napiš outline.',tag:'COPY'},
+    {id:'d11t6',time:'13:45–14:30',text:'ANALYTIKA T1: Porovnej čísla week 1 vs výchozí stav. 3 konkrétní závěry.',tag:'OPS'},
+  ]},
+  12: {title:'YT Video #2 Filming', sub:'17.3. (Út) — Skript + Filming', tasks:[
+    {id:'d12t1',time:'08:30–09:15',text:'YT SKRIPT #2: Dopiš celý skript. Přečti nahlas. Oprav co zní nepřirozeně.',tag:'COPY'},
+    {id:'d12t2',time:'09:15–10:00',text:'FILMING #2 — ČÁST 1: Natoč první polovinu.',tag:'VIDEO'},
+    {id:'d12t3',time:'10:15–11:00',text:'FILMING #2 — ČÁST 2: Dokonči. B-roll.',tag:'VIDEO'},
+    {id:'d12t4',time:'11:00–11:45',text:'ZÁKLADNÍ STŘIH #2: Hrubý střih. Max 12 min po střihu.',tag:'VIDEO'},
+    {id:'d12t5',time:'13:00–13:45',text:'REEL #3 FILMING: Vezmi nejsilnější minutu z YT #2. Natoč Reel verzi.',tag:'VIDEO'},
+    {id:'d12t6',time:'13:45–14:30',text:'LINKEDIN ENGAGEMENT: 10 komentářů.',tag:'PUBLISH'},
+  ]},
+  13: {title:'Editace + Lead Magnet Opt.', sub:'18.3. (St) — Post produkce', tasks:[
+    {id:'d13t1',time:'08:30–09:15',text:'YT #2 EDITACE — ZVUK & TITULKY.',tag:'VIDEO'},
+    {id:'d13t2',time:'09:15–10:00',text:'YT #2 THUMBNAIL + POPIS: Thumbnail v Canva, popis 200+ slov, tagy.',tag:'PUBLISH'},
+    {id:'d13t3',time:'10:15–11:00',text:'REEL #3 EDITACE: Střih, titulky, hudba. Export.',tag:'VIDEO'},
+    {id:'d13t4',time:'11:00–11:45',text:'LEAD MAGNET A/B TEST: Zkontroluj opt-in čísla. Otestuj jiný headline. Verze A: benefit. Verze B: problém. Nech běžet týden.',tag:'WEB'},
+    {id:'d13t5',time:'13:00–13:45',text:'POST #7 DRAFT — BEHIND THE SCENES: "So erstelle ich mein Content in 4 Stunden pro Woche." Authenticity + praktičnost = high engagement.',tag:'COPY'},
+    {id:'d13t6',time:'13:45–14:30',text:'REEL #3 PUBLISH + POST #7 PUBLISH + ENGAGEMENT.',tag:'PUBLISH'},
+  ]},
+  14: {title:'Email + Copy Den', sub:'19.3. (Čt) — Sekvence + web', tasks:[
+    {id:'d14t1',time:'08:30–09:15',text:'EMAIL #4 — EDUKACE: Jedna konkrétní taktika. Proč funguje. CTA: "Buche ein Gespräch."',tag:'COPY'},
+    {id:'d14t2',time:'09:15–10:00',text:'EMAIL #5 — SOCIAL PROOF: Co se stalo po implementaci systému. Čísla. Soft CTA.',tag:'COPY'},
+    {id:'d14t3',time:'10:15–11:00',text:'GHL — PŘIDEJ EMAILY #4+#5: Timing: #4 za 10 dní, #5 za 14 dní. Zkontroluj logiku celé sekvence.',tag:'WEB'},
+    {id:'d14t4',time:'11:00–11:45',text:'WEB SERVICES UPDATE: Konkrétnější výsledky. "Coaches in DACH generieren 3–5 qualifizierte Anfragen pro Monat organisch."',tag:'COPY'},
+    {id:'d14t5',time:'13:00–13:45',text:'YT #2 FINALIZACE: Color grade, end screen, intro karta. Export 1080p.',tag:'VIDEO'},
+    {id:'d14t6',time:'13:45–14:30',text:'LINKEDIN ENGAGEMENT: 10 komentářů — focus DACH coaches 1000–5000 followers.',tag:'PUBLISH'},
+  ]},
+  15: {title:'Weekly Review T2', sub:'20.3. (Pá) — Review + Upload', tasks:[
+    {id:'d15t1',time:'08:30–09:15',text:'YT #2 UPLOAD: Nahraj na YouTube. Popis, tagy, thumbnail, chapters.',tag:'PUBLISH'},
+    {id:'d15t2',time:'09:15–10:00',text:'WEEKLY REVIEW — ČÍSLA T2: LI followers, dosah, web, opt-ins, YT. Zapiš vedle čísel T1.',tag:'OPS'},
+    {id:'d15t3',time:'10:15–11:00',text:'ANALÝZA T2 vs T1: Kde je růst? Který post překonal očekávání? 3 závěry.',tag:'OPS'},
+    {id:'d15t4',time:'11:00–11:45',text:'PLÁN T3: 5 postů, 1 YT video, No-Negotiables na pondělí.',tag:'OPS'},
+    {id:'d15t5',time:'13:00–13:45',text:'POST #8 DRAFT — KONTRARIÁNSKÝ: "Die meisten Coaches brauchen keine Ads. Sie brauchen ein System."',tag:'COPY'},
+    {id:'d15r1',time:'14:30–14:50',text:'CLAUDE RESEARCH BRIEFING: Napiš Claudovi "Dej mi páteční briefing" — 3 DACH trendy, 2 content nápady, 1 datový insight. Porovnej s T1 briefingem — co se opakuje? Ty témata jsou gold.',tag:'OPS'},
+    {id:'d15t6',time:'13:45–14:30',text:'POST #8 PUBLISH + ENGAGEMENT.',tag:'PUBLISH'},
+  ]},
+  16: {title:'Sobota — Batch', sub:'21.3. (So) — Content batch', tasks:[
+    {id:'d16t1',time:'09:00–09:45',text:'REEL #4 SKRIPT: Silná myšlenka z minulého týdne. 45 sec, silný hook.',tag:'COPY'},
+    {id:'d16t2',time:'09:45–10:30',text:'REEL #4 FILMING + EDITACE.',tag:'VIDEO'},
+    {id:'d16t3',time:'10:45–11:30',text:'CONTENT CALENDAR T3: Naplánuj posty na příští týden v Notion.',tag:'OPS'},
+    {id:'d16t4',time:'11:30–12:15',text:'REEL #4 PUBLISH + POST #9 DRAFT.',tag:'PUBLISH'},
+  ]},
+  17: {title:'Neděle — Planning T3', sub:'22.3. (Ne)', tasks:[
+    {id:'d17t1',time:'16:00–16:20',text:'WEEKLY PLANNING T3: Potvrď plán. No-Negotiables na pondělí.',tag:'OPS'},
+    {id:'d17t2',time:'16:20–16:45',text:'POST #9 PUBLISH + odpovědi na víkendové komentáře.',tag:'PUBLISH'},
+  ]},
+  18: {title:'Authority Building', sub:'23.3. (Po) — LI + Day 14 Update', tasks:[
+    {id:'d18t1',time:'08:30–09:15',text:'LINKEDIN ENGAGEMENT: 10 komentářů. Focus: coaches mluvící o problémech co řešíš ty.',tag:'PUBLISH'},
+    {id:'d18t2',time:'09:15–10:00',text:'DM STRATEGIE: Kdo reagoval na posty #1–#8? Pošli DM 3–5 lidem. Konverzace, ne prodej.',tag:'PUBLISH'},
+    {id:'d18t3',time:'10:15–11:00',text:'POST #10 DRAFT — MILNÍK "Tag 14/180": Reálná čísla (followers, web visits, opt-ins). Transparentnost = důvěra. Jeden z nejsilnějších postů.',tag:'COPY'},
+    {id:'d18t4',time:'11:00–11:45',text:'POST #10 PUBLISH: Odpovídej na každý komentář.',tag:'PUBLISH'},
+    {id:'d18t5',time:'13:00–13:45',text:'YT VIDEO #3 TÉMA + OUTLINE: "Wie ich meinen ersten Inbound Lead generiert habe" nebo "Das 1-Stunden Content System." Napiš outline.',tag:'COPY'},
+    {id:'d18t6',time:'13:45–14:30',text:'ANALYTIKA + FUNNEL REVIEW: Opt-in konverzní poměr (cíl 20%+), email open rates (cíl 40%+).',tag:'OPS'},
+  ]},
+  19: {title:'YT #3 Filming', sub:'24.3. (Út)', tasks:[
+    {id:'d19t1',time:'08:30–09:15',text:'YT SKRIPT #3: Dopiš. Přečti nahlas. 10–14 min hotového videa.',tag:'COPY'},
+    {id:'d19t2',time:'09:15–10:00',text:'FILMING #3 — ČÁST 1.',tag:'VIDEO'},
+    {id:'d19t3',time:'10:15–11:00',text:'FILMING #3 — ČÁST 2. B-roll.',tag:'VIDEO'},
+    {id:'d19t4',time:'11:00–11:45',text:'ZÁKLADNÍ STŘIH #3.',tag:'VIDEO'},
+    {id:'d19t5',time:'13:00–13:45',text:'REEL #5: Natoč krátkou verzi nejsilnější myšlenky z YT #3.',tag:'VIDEO'},
+    {id:'d19t6',time:'13:45–14:30',text:'LINKEDIN ENGAGEMENT.',tag:'PUBLISH'},
+  ]},
+  20: {title:'Editace + Email opt.', sub:'25.3. (St)', tasks:[
+    {id:'d20t1',time:'08:30–09:15',text:'YT #3 EDITACE — zvuk, titulky.',tag:'VIDEO'},
+    {id:'d20t2',time:'09:15–10:00',text:'YT #3 THUMBNAIL + POPIS.',tag:'PUBLISH'},
+    {id:'d20t3',time:'10:15–11:00',text:'REEL #5 EDITACE + PUBLISH.',tag:'VIDEO'},
+    {id:'d20t4',time:'11:00–11:45',text:'EMAIL OPEN RATE TEST: Jiný subject line na email #1. A/B v GHL. Cíl: open rate 45%+.',tag:'WEB'},
+    {id:'d20t5',time:'13:00–13:45',text:'POST #11 DRAFT — EDUKACE: "Was ist ein Content Funnel und warum braucht ihn jeder Coach."',tag:'COPY'},
+    {id:'d20t6',time:'13:45–14:30',text:'POST #11 PUBLISH + ENGAGEMENT.',tag:'PUBLISH'},
+  ]},
+  21: {title:'Copy Sprint', sub:'26.3. (Čt) — Copy + web', tasks:[
+    {id:'d21t1',time:'08:30–09:15',text:'HOMEPAGE COPY REVIZE: Bounce rate >70%? Přepiš hero sekci. Testuj nový headline.',tag:'COPY'},
+    {id:'d21t2',time:'09:15–10:00',text:'SERVICES CTA: "Kostenloses Strategiegespräch buchen" s přímým Calendly linkem. Viditelné na každé stránce.',tag:'COPY'},
+    {id:'d21t3',time:'10:15–11:00',text:'ABOUT PAGE: Přidej 1–2 konkrétní výsledky. Lidé nekupují biografie — kupují výsledky.',tag:'COPY'},
+    {id:'d21t4',time:'11:00–11:45',text:'YT #3 FINALIZACE: Color grade, end screen, export.',tag:'VIDEO'},
+    {id:'d21t5',time:'13:00–13:45',text:'POST #12 DRAFT — STORY: Příběh z gastro kontextu = unikátní pohled na systémy.',tag:'COPY'},
+    {id:'d21t6',time:'13:45–14:30',text:'LINKEDIN ENGAGEMENT.',tag:'PUBLISH'},
+  ]},
+  22: {title:'Weekly Review T3', sub:'27.3. (Pá)', tasks:[
+    {id:'d22t1',time:'08:30–09:15',text:'YT #3 UPLOAD.',tag:'PUBLISH'},
+    {id:'d22t2',time:'09:15–10:00',text:'WEEKLY REVIEW — ČÍSLA T3.',tag:'OPS'},
+    {id:'d22t3',time:'10:15–11:00',text:'ANALÝZA T3 + TREND: Porovnej T1, T2, T3. Co roste? Pareto: identifikuj 20% aktivit co přináší 80% výsledků.',tag:'OPS'},
+    {id:'d22t4',time:'11:00–11:45',text:'PLÁN T4 + DOUBLE DOWN: Co víc, co omezit.',tag:'OPS'},
+    {id:'d22t5',time:'13:00–13:45',text:'POST #12 PUBLISH + POST #13 DRAFT.',tag:'PUBLISH'},
+    {id:'d22r1',time:'14:30–14:50',text:'CLAUDE RESEARCH BRIEFING: Páteční briefing + zkontroluj Notion Inbox z tohoto týdne. Co jsi zachytil? Vyber 1 nápad pro příští týden a přesuň ho do Content Pipeline.',tag:'OPS'},
+    {id:'d22t6',time:'13:45–14:30',text:'ENGAGEMENT + DM FOLLOW-UP.',tag:'PUBLISH'},
+  ]},
+  23: {title:'Sobota — Batch', sub:'28.3. (So)', tasks:[
+    {id:'d23t1',time:'09:00–09:45',text:'REEL #6: Insight z weekly review — co bylo největší lekce? Natoč Reel.',tag:'VIDEO'},
+    {id:'d23t2',time:'09:45–10:30',text:'REEL #6 EDITACE.',tag:'VIDEO'},
+    {id:'d23t3',time:'10:45–11:30',text:'CONTENT CALENDAR T4: Naplánuj posty a videa na příští týden.',tag:'OPS'},
+    {id:'d23t4',time:'11:30–12:15',text:'REEL #6 PUBLISH + POST #13 PUBLISH.',tag:'PUBLISH'},
+  ]},
+  24: {title:'Neděle — Planning T4', sub:'29.3. (Ne)', tasks:[
+    {id:'d24t1',time:'16:00–16:20',text:'WEEKLY PLANNING T4: Poslední týden měsíce 1. Cíl: 30-Day Milestone Report. No-Negotiables.',tag:'OPS'},
+    {id:'d24t2',time:'16:20–16:45',text:'POST #13 PUBLISH pokud nevyšel + odpovědi.',tag:'PUBLISH'},
+  ]},
+  25: {title:'Authority Sprint + Booking', sub:'30.3. (Po)', tasks:[
+    {id:'d25t1',time:'08:30–09:15',text:'LINKEDIN ENGAGEMENT: Focus na coaches mluvící o frustraci z marketingu — ideální klienti.',tag:'PUBLISH'},
+    {id:'d25t2',time:'09:15–10:00',text:'BOOKING FUNNEL AUDIT: LI profil → web → booking. Kde jsou tření? Oprav 1–2 věci.',tag:'WEB'},
+    {id:'d25t3',time:'10:15–11:00',text:'POST #14 DRAFT — MILNÍK "Tag 21/180": Update čísla. Co ses naučil, co překvapilo.',tag:'COPY'},
+    {id:'d25t4',time:'11:00–11:45',text:'POST #14 PUBLISH.',tag:'PUBLISH'},
+    {id:'d25t5',time:'13:00–13:45',text:'YT #4 TÉMA + OUTLINE: "30 Tage Inbound Challenge — was ich gelernt habe." Outline.',tag:'COPY'},
+    {id:'d25t6',time:'13:45–14:30',text:'GHL PIPELINE REVIEW: Kolik leadů? Konverze? Co blokuje postup?',tag:'OPS'},
+  ]},
+  26: {title:'YT #4 Filming', sub:'31.3. (Út) — 30-Day Milestone Video', tasks:[
+    {id:'d26t1',time:'08:30–09:15',text:'YT SKRIPT #4: 30-Day milestone. Reálná čísla, reálné lekce, co bude jinak v M2.',tag:'COPY'},
+    {id:'d26t2',time:'09:15–10:00',text:'FILMING #4 — ČÁST 1.',tag:'VIDEO'},
+    {id:'d26t3',time:'10:15–11:00',text:'FILMING #4 — ČÁST 2.',tag:'VIDEO'},
+    {id:'d26t4',time:'11:00–11:45',text:'ZÁKLADNÍ STŘIH #4.',tag:'VIDEO'},
+    {id:'d26t5',time:'13:00–13:45',text:'REEL #7 — Z MILESTONE VIDEA.',tag:'VIDEO'},
+    {id:'d26t6',time:'13:45–14:30',text:'LINKEDIN ENGAGEMENT.',tag:'PUBLISH'},
+  ]},
+  27: {title:'Editace + Funnel Audit', sub:'1.4. (St)', tasks:[
+    {id:'d27t1',time:'08:30–09:15',text:'YT #4 EDITACE.',tag:'VIDEO'},
+    {id:'d27t2',time:'09:15–10:00',text:'REEL #7 EDITACE + PUBLISH.',tag:'VIDEO'},
+    {id:'d27t3',time:'10:15–11:00',text:'FULL FUNNEL AUDIT: Opt-in konverze, email open rates, click rates, booking rate. Největší drop-off?',tag:'WEB'},
+    {id:'d27t4',time:'11:00–11:45',text:'LEAD MAGNET V2: Aktualizuj na základě dat.',tag:'COPY'},
+    {id:'d27t5',time:'13:00–13:45',text:'POST #15 DRAFT: "Die 3 Säulen eines funktionierenden Inbound Systems."',tag:'COPY'},
+    {id:'d27t6',time:'13:45–14:30',text:'POST #15 PUBLISH + ENGAGEMENT.',tag:'PUBLISH'},
+  ]},
+  28: {title:'Copy + M2 Planning', sub:'2.4. (Čt)', tasks:[
+    {id:'d28t1',time:'08:30–09:15',text:'EMAIL SEKVENCE AUDIT: Přečti všech 5 emailů jako nový subscriber. Value-first nebo příliš prodejní? Oprav.',tag:'COPY'},
+    {id:'d28t2',time:'09:15–10:00',text:'EMAIL #6: "Was passiert in unserem Erstgespräch?" — demystifikuj booking. Snižuje bariéru.',tag:'COPY'},
+    {id:'d28t3',time:'10:15–11:00',text:'MĚSÍC 2 PLANNING: Kde chceš být po 60 dnech? Priority, metriky, co bude jinak.',tag:'OPS'},
+    {id:'d28t4',time:'11:00–11:45',text:'YT #4 FINALIZACE: Color grade, end screen, export.',tag:'VIDEO'},
+    {id:'d28t5',time:'13:00–13:45',text:'POST #16 DRAFT — KONTRARIÁNSKÝ POV.',tag:'COPY'},
+    {id:'d28t6',time:'13:45–14:30',text:'LINKEDIN ENGAGEMENT.',tag:'PUBLISH'},
+  ]},
+  29: {title:'30-Day Milestone Review', sub:'3.4. (Pá) — Měsíční report', tasks:[
+    {id:'d29t1',time:'08:30–09:15',text:'YT #4 UPLOAD: Milestone video live.',tag:'PUBLISH'},
+    {id:'d29t2',time:'09:15–10:00',text:'30-DAY REPORT ČÍSLA: LI followers, dosah, web, opt-ins, YT, booking inquiries. Porovnej s Den 1.',tag:'OPS'},
+    {id:'d29t3',time:'10:15–11:00',text:'30-DAY REPORT ANALÝZA: Co nejlépe fungovalo? Největší surprise? 5 klíčových lekcí.',tag:'OPS'},
+    {id:'d29t4',time:'11:00–11:45',text:'POST #16 PUBLISH + POST #17 DRAFT: POV post + draft 30-Day Challenge Update.',tag:'PUBLISH'},
+    {id:'d29t5',time:'13:00–13:45',text:'30-DAY LINKEDIN POST: Největší post měsíce. Kompletní update s reálnými čísly. Transparentnost buduje audience.',tag:'COPY'},
+    {id:'d29r1',time:'14:30–14:50',text:'CLAUDE RESEARCH BRIEFING: Páteční briefing — speciální verze pro konec měsíce. Požádej o: top 3 DACH coaching trendy za celý Měsíc 1 + doporučení na content témata pro Měsíc 2.',tag:'OPS'},
+    {id:'d29t6',time:'13:45–14:30',text:'POST #17 PUBLISH. Odpovídej na komentáře celý víkend.',tag:'PUBLISH'},
+  ]},
+  30: {title:'Sobota — M2 Prep + Reflexe', sub:'4.4. (So) — Konec Měsíce 1', tasks:[
+    {id:'d30t1',time:'09:00–09:45',text:'REFLEXE M1: Kde jsi byl Den 1 vs Den 30? Co tě překvapilo? Co bys udělal jinak? Zapiš — gold pro budoucí case study.',tag:'OPS'},
+    {id:'d30t2',time:'09:45–10:30',text:'REEL #8 — 30-DAY HIGHLIGHTS: Krátké shrnutí M1. Co ses naučil v 30 sekundách. Natoč + edituj.',tag:'VIDEO'},
+    {id:'d30t3',time:'10:45–11:30',text:'MĚSÍC 2 CONTENT CALENDAR: 8 LI postů, 2 YT videa, 4 Reels témata. Flexibility ok, rámec nutný.',tag:'OPS'},
+    {id:'d30t4',time:'11:30–12:15',text:'NOTION UPDATE + REEL PUBLISH: Aktualizuj metriky, archivuj M1, připrav M2 sekci. Publikuj Reel #8.',tag:'OPS'},
+  ]},
+};
+const WCL=[{id:'wc1',label:'Homepage hero — Headline + CTA',badge:'Copy'},{id:'wc2',label:'Für wen? — cílová skupina DACH',badge:'Copy'},{id:'wc3',label:'Services overview — 2–3 balíčky',badge:'Copy'},{id:'wc4',label:'Über mich — příběh + gastro',badge:'Copy'},{id:'wc5',label:'Social proof placeholder',badge:'Later'}];
+const WCR=[{id:'wc6',label:'Kontaktní formulář + Calendly',badge:'Tech'},{id:'wc7',label:'Meta title + description + OG',badge:'SEO'},{id:'wc8',label:'SSL certifikát aktivní',badge:'Tech'},{id:'wc9',label:'Google Analytics / Plausible',badge:'Tech'},{id:'wc10',label:'Mobile responsivita otestována',badge:'Tech'}];
+
+const MONTHS=[
+  {m:'Měsíc 1',t:'Foundation',b:'Dny 1–30',g:'Web live | LinkedIn aktivní | První video | Funnel live',
+   w:[{l:'T1',f:'Launch',ts:'Web live, LinkedIn profil, Post #1+#2, GHL setup',d:['Web ✓','2× LI posty','GHL ✓']},{l:'T2',f:'Content',ts:'YT #1, Post #3 Diagnóza, Lead magnet, Email welcome',d:['YT #1 ✓','LI Post #3','LM draft']},{l:'T3',f:'Funnel',ts:'LM landing live, Email sequence v GHL, Post #4',d:['Funnel ✓','LI Post #4','Opt-in ✓']},{l:'T4',f:'Review',ts:'Analytics review, Post #5+#6, Měsíční report',d:['Posts ✓','M1 review','Plán M2']}],
+   n:'LI +50–100 | 1 YT video | web 50–200 návštěv | 10–30 email opt-ins'},
+  {m:'Měsíc 2',t:'Momentum',b:'Dny 31–60',g:'Pravidelný content | První poptávka | Funnel živý',
+   w:[{l:'T5',f:'Scale',ts:'YT #2 live, Reels #1+#2, LI posts x2',d:['YT #2 ✓','2× Reels','Analytika']},{l:'T6',f:'Community',ts:'LinkedIn engagement 5–10/den, DM strategie',d:['Engagement ✓','LI Post','+20']},{l:'T7',f:'Funnel opt.',ts:'A/B LM headline, Email #4+#5, open rate review',d:['Funnel ✓','Email 5x ✓']},{l:'T8',f:'Review M2',ts:'Kompletní review, double-down co funguje',d:['M2 Report ✓','M3 Plán ✓']}],
+   n:'LI +100–200 | 2–3 YT videa | 30–80 opt-ins | 0–2 první poptávky'},
+  {m:'Měsíc 3',t:'První výsledky',b:'Dny 61–90',g:'2–5 organických poptávek | Case study | Systém stabilní',
+   w:[{l:'T9',f:'Authority',ts:'YT #4 systémové video, 3 POV posty, social proof na web',d:['YT #4 ✓','3× POV','Web ✓']},{l:'T10',f:'Conversion',ts:'Testimonial, booking viditelný, follow-up sequence',d:['Follow-up ✓','Booking ✓']},{l:'T11',f:'Scale',ts:'YT #5, Reels 3×, druhý potenciální klient',d:['YT #5 ✓','3× Reels']},{l:'T12',f:'Review M3',ts:'90d full review, case study prep, plánování M4–M6',d:['90d Report ✓','M4 plán']}],
+   n:'2–5 poptávek | LI +200–400 | 200–800 views/video'},
+  {m:'Měsíce 4–6',t:'Growth & Ads',b:'Dny 91–180',g:'Druhý klient | Case study video | První ads test',
+   w:[{l:'M4',f:'Case Study',ts:'Case study YT video, social proof na web, LinkedIn ads test',d:['CS ✓','Ads test']},{l:'M5',f:'Ads + Scale',ts:'Ads optimalizovat, více Reels, podcast DACH',d:['Ads ok','Podcast ✓']},{l:'M6',f:'Systém Proof',ts:'180-Day Challenge report, full case study, plán fáze 2',d:['180d Report ✓','Phase 2']}],
+   n:'5–15 poptávek/měsíc | Ads v plusu | Systém zdokumentovaný'},
+];
+
+// ── STATE ────────────────────────────────────────
+const SK='cs_v3';
+let S={tasks:{},logs:{},wc:{},hist:{},nn:{items:['','',''],done:[false,false,false]},ob:{},obNotes:'',calEv:{},calOk:false,timers:{}};
+function ls(){try{const d=localStorage.getItem(SK);if(d)S={...S,...JSON.parse(d)};}catch(e){}}
+function ss(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}}
+
+// ── DATE ─────────────────────────────────────────
+const fd=d=>d.toISOString().split('T')[0];
+const tds=()=>fd(new Date());
+const tmrs=()=>{const d=new Date();d.setDate(d.getDate()+1);return fd(d);};
+function dayNum(ds){const s=new Date(START_DATE),c=new Date(ds);return Math.max(1,Math.floor((c-s)/86400000)+1);}
+const curDay=()=>dayNum(tds());
+function weekDates(){const d=new Date(),dow=d.getDay()===0?6:d.getDay()-1,days=[];for(let i=0;i<7;i++){const x=new Date(d);x.setDate(d.getDate()-dow+i);days.push(fd(x));}return days;}
+const dlabel=ds=>{const d=new Date(ds+'T12:00:00');return['Ne','Po','Út','St','Čt','Pá','So'][d.getDay()];};
+function fmtNow(){const n=new Date();return n.toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'})+' '+n.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});}
+
+// ── TASK HELPERS ─────────────────────────────────
+const tk=(id,ds)=>`${ds}:${id}`;
+function prog(ds,tasks){if(!tasks||!tasks.length)return{done:0,total:0,pct:0};const done=tasks.filter(t=>S.tasks[tk(t.id,ds)]).length;return{done,total:tasks.length,pct:Math.round((done/tasks.length)*100)};}
+function streak(){let s=0;const d=new Date(tds());for(let i=1;i<=180;i++){const x=new Date(d);x.setDate(d.getDate()-i);const h=S.hist[fd(x)];if(h&&h.pct>=THRESHOLD)s++;else break;}const tp=prog(tds(),getTasksForDay(curDay()));if(tp.pct>=THRESHOLD)s++;return s;}
+
+// ── STOPWATCH ────────────────────────────────────
+let swIv={};
+function fmtEl(ms){const s=Math.floor(ms/1000),m=Math.floor(s/60),h=Math.floor(m/60);if(h>0)return`${h}h ${m%60}m`;if(m>0)return`${m}m ${s%60}s`;return`${s}s`;}
+function startSW(id,dsp,btn){
+  if(swIv[id])return;
+  if(!S.timers[id])S.timers[id]={start:Date.now(),elapsed:0};
+  else S.timers[id].start=Date.now()-S.timers[id].elapsed;
+  ss();dsp.classList.add('running');btn.className='sw-btn sw-stop';btn.textContent='Stop';
+  btn.onclick=()=>stopSW(id,dsp,btn);
+  swIv[id]=setInterval(()=>{S.timers[id].elapsed=Date.now()-S.timers[id].start;dsp.textContent=fmtEl(S.timers[id].elapsed);},500);
+}
+function stopSW(id,dsp,btn){
+  if(!swIv[id])return;
+  clearInterval(swIv[id]);delete swIv[id];
+  if(S.timers[id])S.timers[id].elapsed=Date.now()-S.timers[id].start;
+  ss();dsp.classList.remove('running');btn.className='sw-btn sw-start';btn.textContent='Start';
+  btn.onclick=()=>startSW(id,dsp,btn);
+  showToast('Stopwatch: '+fmtEl(S.timers[id].elapsed));
+}
+function resetSW(id,dsp,btn){if(swIv[id]){clearInterval(swIv[id]);delete swIv[id];}delete S.timers[id];ss();dsp.textContent='0s';dsp.classList.remove('running');btn.className='sw-btn sw-start';btn.textContent='Start';btn.onclick=()=>startSW(id,dsp,btn);}
+
+// ── MODAL ────────────────────────────────────────
+let _pend=null;
+function openModal(id,ds,text){
+  _pend={id,ds};
+  document.getElementById('modal-task-name').textContent=text.substring(0,90)+(text.length>90?'…':'');
+  const t=S.timers[id];
+  document.getElementById('modal-time').value=t&&t.elapsed>0?fmtEl(t.elapsed):'';
+  document.getElementById('modal-note').value='';
+  document.getElementById('modal-when').textContent='Dokončeno: '+fmtNow();
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('modal-time').focus();
+}
+function closeModal(){document.getElementById('modal').classList.add('hidden');_pend=null;}
+function confirmComplete(){
+  if(!_pend)return;
+  const {id,ds}=_pend,key=tk(id,ds);
+  const time=document.getElementById('modal-time').value.trim();
+  const note=document.getElementById('modal-note').value.trim();
+  S.tasks[key]=true;S.logs[key]={time:time||'—',note,when:fmtNow()};
+  if(swIv[id]){clearInterval(swIv[id]);delete swIv[id];}
+  ss();closeModal();refreshAll();showToast('✓ Dokončeno & zaznamenáno');
+}
+
+// ── NN MODAL ─────────────────────────────────────
+function openNNModal(){document.getElementById('nn-i1').value=S.nn.items[0]||'';document.getElementById('nn-i2').value=S.nn.items[1]||'';document.getElementById('nn-i3').value=S.nn.items[2]||'';document.getElementById('modal-nn').classList.remove('hidden');}
+function closeNNModal(){document.getElementById('modal-nn').classList.add('hidden');}
+function saveNN(){S.nn.items=[document.getElementById('nn-i1').value.trim(),document.getElementById('nn-i2').value.trim(),document.getElementById('nn-i3').value.trim()];S.nn.done=[false,false,false];ss();closeNNModal();renderNN();showToast('No-Negotiables uloženy');}
+
+// ── RENDER NO-NEGOTIABLES ────────────────────────
+function renderNN(){
+  const el=document.getElementById('nn-items');el.innerHTML='';
+  const items=S.nn.items;const hasSome=items.some(i=>i.trim());
+  if(!hasSome){el.innerHTML='<div class="nn-empty">Nastav 3 no-negotiables — klikni "Upravit"</div>';document.getElementById('nn-count-badge').textContent='0 / 3';return;}
+  let doneCount=0;
+  items.forEach((text,i)=>{
+    if(!text.trim())return;
+    const done=S.nn.done[i];if(done)doneCount++;
+    const div=document.createElement('div');div.className='nn-item'+(done?' done':'');
+    div.innerHTML=`<div class="nn-cb${done?' on':''}"></div><div class="nn-text">${text}</div>`;
+    div.onclick=()=>{S.nn.done[i]=!S.nn.done[i];ss();renderNN();showToast(S.nn.done[i]?'✓ No-Negotiable splněn!':'Odznačeno');scheduleNotif();};
+    el.appendChild(div);
+  });
+  const total=items.filter(i=>i.trim()).length;
+  document.getElementById('nn-count-badge').textContent=`${doneCount} / ${total}`;
+}
+
+// ── TAG ──────────────────────────────────────────
+function tagCls(t){return{WEB:'tag-web',COPY:'tag-copy',VIDEO:'tag-video',PUBLISH:'tag-publish',OPS:'tag-ops'}[t]||'tag-ops';}
+
+// ── RENDER TASK CARD ──────────────────────────────
+function renderTaskCard(task,ds,container){
+  const key=tk(task.id,ds),done=!!S.tasks[key],log=S.logs[key],timer=S.timers[task.id];
+  const wrap=document.createElement('div');
+  wrap.className='tcard'+(done?' done':'');wrap.id='tc-'+task.id;
+  const main=document.createElement('div');main.className='tcard-main';
+  main.innerHTML=`<div class="cb${done?' on':''}" id="cb-${task.id}"></div>
+    <div style="flex:1;min-width:0">
+      <div class="ttext">${task.text}</div>
+      <div class="tmeta">
+        <span class="ttime-lbl">${task.time}</span>
+        <span class="ttag ${tagCls(task.tag)}">${task.tag}</span>
+        ${log?`<span style="font-size:0.62rem;color:var(--teal-mid);font-weight:600">⏱ ${log.time}</span><span style="font-size:0.6rem;color:var(--text-light);margin-left:2px">${log.when}</span>`:''}
+      </div>
+    </div>`;
+  main.querySelector('.cb').addEventListener('click',e=>{
+    e.stopPropagation();
+    if(done){S.tasks[key]=false;delete S.logs[key];ss();refreshAll();showToast('Odznačeno');}
+    else openModal(task.id,ds,task.text);
+  });
+  wrap.appendChild(main);
+  if(!done){
+    const sw=document.createElement('div');sw.className='sw-bar';
+    const el=timer&&timer.elapsed>0?fmtEl(timer.elapsed):'0s';
+    const isRun=!!swIv[task.id];
+    sw.innerHTML=`<div class="sw-display${isRun?' running':''}" id="sw-${task.id}">${el}</div>
+      <button class="sw-btn ${isRun?'sw-stop':'sw-start'}" id="swb-${task.id}">${isRun?'Stop':'Start'}</button>
+      <button class="sw-btn sw-reset" onclick="resetSW('${task.id}',document.getElementById('sw-${task.id}'),document.getElementById('swb-${task.id}'))">Reset</button>
+      ${timer&&timer.elapsed>0?`<span class="sw-logged">⏱ ${fmtEl(timer.elapsed)}</span>`:''}`;
+    const btn=sw.querySelector('#swb-'+task.id);
+    if(isRun)btn.onclick=()=>stopSW(task.id,sw.querySelector('#sw-'+task.id),btn);
+    else btn.onclick=()=>startSW(task.id,sw.querySelector('#sw-'+task.id),btn);
+    wrap.appendChild(sw);
+  }
+  if(done&&log){
+    const ld=document.createElement('div');ld.className='tlog';
+    ld.innerHTML='<div class="tlog-row"><span class="tlog-time">⏱ '+log.time+'</span><span class="tlog-when">'+log.when+'</span>'+(log.note?'<span class="tlog-note">"'+log.note+'"</span>':'')+'</div>';
+    wrap.appendChild(ld);
+  }
+  container.appendChild(wrap);
+}
+
+// ── TODAY ────────────────────────────────────────
+// Get tasks for a given day number
+function getTasksForDay(n){
+  if(n===1)return DAY1;
+  if(n===2)return DAY2;
+  const s=SCHEDULE[n];
+  return s?s.tasks:[];
+}
+function getDayMeta(n){
+  if(n===1)return{title:'Web Launch Day',sub:'Dnes jde web live. Bloky po 45 min.'};
+  if(n===2)return{title:'LinkedIn Sprint',sub:'LinkedIn profil, Post #1, GHL setup.'};
+  const s=SCHEDULE[n];
+  return s?{title:s.title,sub:s.sub}:{title:`Den ${n}`,sub:'Pokračuj podle plánu.'};
+}
+
+function renderToday(){
+  const ds=tds(),n=curDay();
+  const tasks=getTasksForDay(n);
+  const meta=getDayMeta(n);
+  // Update hero
+  document.getElementById('t-eye').textContent=`${new Date(ds+'T12:00:00').toLocaleDateString('cs-CZ',{day:'numeric',month:'long',year:'numeric'})} — Den ${n} / 180`;
+  // Update title if elements exist
+  const h1=document.querySelector('#page-today .hero-strip h1');
+  if(h1)h1.innerHTML=meta.title.replace(/(.+)(\s\S+$)/,'$1 <span class="ac">$2</span>');
+  const psub=document.querySelector('#page-today .hero-strip p');
+  if(psub)psub.textContent=meta.sub;
+  const ye=document.getElementById('t-yday');ye.innerHTML='';ydayBanner(ye,ds);
+  renderNN();
+  const le=document.getElementById('t-list');le.innerHTML='';
+  if(tasks.length){
+    tasks.forEach(t=>renderTaskCard(t,ds,le));
+  } else {
+    le.innerHTML='<div style="padding:1.5rem;text-align:center;color:var(--text-light);font-size:0.88rem">Tasky pro tento den nejsou naplánovány. Nastav 3 No-Negotiables výše.</div>';
+  }
+  // Show web checklist only on Day 1
+  const wclSec=document.querySelector('#page-today .section > div:last-child');
+  if(wclSec){wclSec.style.display=n===1?'block':'none';}
+  renderCL('wcl',WCL);renderCL('wcr',WCR);
+  updTodayProg(tasks);
+}
+function updTodayProg(tasks){
+  const n=curDay();
+  if(!tasks)tasks=getTasksForDay(n);
+  const ds=tds(),p=prog(ds,tasks);
+  document.getElementById('t-done').textContent=p.done;
+  document.getElementById('t-total').textContent=p.total||'—';
+  document.getElementById('t-pct').textContent=p.pct+'%';
+  document.getElementById('t-pbar').style.width=p.pct+'%';
+  document.getElementById('t-ppct').textContent=p.pct+'%';
+  if(p.total>0){S.hist[ds]={done:p.done,total:p.total,pct:p.pct};ss();}
+}
+
+// ── YDAY BANNER ───────────────────────────────────
+function ydayBanner(el,ref){
+  const yd=new Date(ref+'T12:00:00');yd.setDate(yd.getDate()-1);
+  const yds=fd(yd),h=S.hist[yds];if(!h)return;
+  const ok=h.pct>=THRESHOLD;
+  const b=document.createElement('div');b.className='ybanner';
+  b.innerHTML=`<div><div class="yb-t">Včera — ${yds}</div></div>
+    <div class="yb-stats">
+      <div class="yb-s"><div class="yb-sv g">${h.done}</div><div class="yb-sl">splněno</div></div>
+      <div class="yb-s"><div class="yb-sv r">${h.total-h.done}</div><div class="yb-sl">nesplněno</div></div>
+      <div class="yb-s"><div class="yb-sv">${h.pct}%</div><div class="yb-sl">celkem</div></div>
+    </div>
+    <div class="ybadge ${ok?'ok':'fail'}">${ok?'✓ SPLNĚNO':'✗ NESPLNĚNO'}</div>`;
+  el.appendChild(b);
+}
+
+// ── TOMORROW ─────────────────────────────────────
+function renderTmr(){
+  const ds=tmrs(),n=curDay()+1;
+  const tasks=getTasksForDay(n);
+  const meta=getDayMeta(n);
+  // Update hero text
+  const h1=document.querySelector('#page-tmr .hero-strip h1');
+  if(h1)h1.innerHTML=`Zítra — <span class="ac">${meta.title}</span>`;
+  const psub=document.querySelector('#page-tmr .hero-strip p');
+  if(psub)psub.textContent=meta.sub;
+  const eye=document.querySelector('#page-tmr .eyebrow span');
+  if(eye)eye.textContent=`${new Date(ds+'T12:00:00').toLocaleDateString('cs-CZ',{day:'numeric',month:'long',year:'numeric'})} — Den ${n}`;
+  const le=document.getElementById('tmr-list');le.innerHTML='';
+  if(tasks.length){tasks.forEach(t=>renderTaskCard(t,ds,le));}
+  else{le.innerHTML='<div style="padding:1.5rem;text-align:center;color:var(--text-light);font-size:0.88rem">Tasky pro zítřek připraveny v neděli večer.</div>';}
+  const p=prog(ds,tasks);
+  document.getElementById('tmr-pbar').style.width=p.pct+'%';
+  document.getElementById('tmr-ppct').textContent=p.pct+'%';
+}
+
+// ── CHECKLIST ────────────────────────────────────
+function renderCL(id,items){
+  const el=document.getElementById(id);el.innerHTML='';
+  items.forEach(item=>{
+    const done=!!S.wc[item.id];
+    const d=document.createElement('div');d.className='ci'+(done?' done':'');
+    d.innerHTML=`<div class="cib${done?' on':''}"></div><div class="ci-lbl">${item.label}</div><span class="ci-badge">${item.badge}</span>`;
+    d.onclick=()=>{S.wc[item.id]=!S.wc[item.id];ss();d.classList.toggle('done');d.querySelector('.cib').classList.toggle('on');showToast(S.wc[item.id]?'✓ Hotovo':'Odznačeno');};
+    el.appendChild(d);
+  });
+}
+
+// ── WEEK 1 ───────────────────────────────────────
+function renderWeek(){
+  const el=document.getElementById('week-cont');el.innerHTML='';
+  const todayN=curDay();
+  // Show current week + always show Den 1 during first week
+  const ws = todayN<=3 ? 1 : (4 + Math.floor((todayN-4)/7)*7);
+  const we = Math.min(ws+9, 30); // show up to 10 days
+  const daysToShow=[];
+  if(todayN<=10 && ws>1) daysToShow.push(1,2,3);
+  for(let i=Math.max(ws,todayN<=10?4:ws);i<=we;i++) daysToShow.push(i);
+  const unique=[...new Set(daysToShow)].filter(n=>n>=1&&n<=30);
+
+  if(!unique.length){
+    el.innerHTML='<div style="padding:2rem;text-align:center;color:var(--text-light)">Tasky pro tento týden nejsou k dispozici.</div>';
+    return;
+  }
+  unique.forEach(n=>{
+    const tasks=getTasksForDay(n);
+    if(!tasks.length)return;
+    const meta=getDayMeta(n);
+    const d=new Date(START_DATE+'T12:00:00');d.setDate(d.getDate()+n-1);
+    const ds=fd(d);
+    const isToday=ds===tds();
+    const isPast=ds<tds();
+    const done=tasks.filter(t=>S.tasks[tk(t.id,ds)]).length;
+    const pct=tasks.length?Math.round((done/tasks.length)*100):0;
+    const dayLabel=['Ne','Po','Út','St','Čt','Pá','So'][d.getDay()];
+    const dateLabel=d.toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'});
+    const sec=document.createElement('div');sec.style.marginBottom='1.75rem';
+    sec.innerHTML=`<div class="dhdr" style="margin-bottom:0.65rem${isToday?';border:1.5px solid var(--teal-light)':''}"><div class="dhdr-g"></div>
+      <div>
+        <div class="dhdr-t">${isToday?'▶ ':''}Den ${n} — ${dayLabel} ${dateLabel} — ${meta.title}</div>
+        <div class="dhdr-s">${meta.sub}${isPast&&!isToday?' · minulý':''}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.5rem;position:relative;z-index:1">
+        <div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
+        <div class="ppct">${pct}%</div>
+      </div></div>`;
+    tasks.forEach(t=>{
+      const k=tk(t.id,ds),isDone=!!S.tasks[k],log=S.logs[k];
+      const tc=document.createElement('div');tc.className='tcard'+(isDone?' done':'');
+      tc.innerHTML=
+        '<div class="tcard-main" style="cursor:pointer">'+
+        '<div class="cb'+(isDone?' on':'')+'"></div>'+
+        '<div style="flex:1"><div class="ttext">'+t.text+'</div>'+
+        '<div class="tmeta"><span class="ttime-lbl">'+t.time+'</span><span class="ttag '+tagCls(t.tag)+'">'+t.tag+'</span>'+
+        (log?'<span style="font-size:0.62rem;color:var(--teal-mid);font-weight:600">⏱ '+log.time+'</span><span style="font-size:0.6rem;color:var(--text-light)">'+log.when+'</span>':'')+
+        '</div></div></div>'+
+        (isDone&&log?'<div class="tlog"><div class="tlog-row"><span class="tlog-time">⏱ '+log.time+'</span><span class="tlog-when">'+log.when+'</span>'+(log.note?'<span class="tlog-note">"'+log.note+'"</span>':'')+' </div></div>':'');
+      tc.querySelector('.tcard-main').onclick=()=>{
+        if(isDone){S.tasks[k]=false;delete S.logs[k];ss();renderWeek();showToast('Odznačeno');}
+        else{_pend={id:t.id,ds};document.getElementById('modal-task-name').textContent=t.text.substring(0,90);document.getElementById('modal-time').value='';document.getElementById('modal-note').value='';document.getElementById('modal-when').textContent='Dokončeno: '+fmtNow();document.getElementById('modal').classList.remove('hidden');}
+      };
+      sec.appendChild(tc);
+    });
+    el.appendChild(sec);
+  });
+}
+
+// ── MONTHS ───────────────────────────────────────
+function renderMonths(){
+  const el=document.getElementById('months-cont');el.innerHTML='';
+  MONTHS.forEach(m=>{
+    const c=document.createElement('div');c.className='mc';
+    const weeksHtml=m.w.map(w=>{
+      const dealsHtml=w.d.map(x=>'<span class="wd">'+x+'</span>').join('');
+      return '<div class="wr"><div class="wl">'+w.l+'</div><div style="flex:1"><div class="wf">'+w.f+'</div><div class="wts">'+w.ts+'</div><div class="wds">'+dealsHtml+'</div></div></div>';
+    }).join('');
+    c.innerHTML='<div class="mc-hdr"><div><div class="mc-t">'+m.m+' — '+m.t+'</div><div class="mc-s">'+m.g+'</div></div><div class="mc-badge">'+m.b+'</div></div><div class="mc-body">'+weeksHtml+'<div class="mc-nums">Realistická čísla: '+m.n+'</div></div>';
+    el.appendChild(c);
+  });
+}
+// ── DASHBOARD ────────────────────────────────────
+function renderDash(){
+  const ds=tds(),n=curDay(),todayTasks=getTasksForDay(n),p=prog(ds,todayTasks),str=streak();
+  const hr=new Date().getHours();
+  document.getElementById('d-greet').textContent=hr<12?'ráno':hr<17?'odpoledne':'večer';
+  document.getElementById('d-date').textContent=new Date().toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('d-sub').textContent=`Den ${n} ze 180. Threshold: ${THRESHOLD}%+.`;
+  document.getElementById('d-meta').innerHTML=`
+    <div class="hm"><div class="hm-v ac">${n}</div><div class="hm-l">Den / 180</div></div>
+    <div class="hm"><div class="hm-v ac">${str}</div><div class="hm-l">Streak 🔥</div></div>
+    <div class="hm"><div class="hm-v">${p.pct}%</div><div class="hm-l">Dnes splněno</div></div>
+    <div class="hm"><div class="hm-v">${Object.values(S.hist).filter(h=>h.pct>=THRESHOLD).length}</div><div class="hm-l">Splněných dní</div></div>`;
+  const ye=document.getElementById('d-yday');ye.innerHTML='';ydayBanner(ye,ds);
+  const total=Object.keys(S.hist).length,succ=Object.values(S.hist).filter(h=>h.pct>=THRESHOLD).length;
+  const rate=total>0?Math.round((succ/total)*100):0;
+  document.getElementById('d-stats').innerHTML=`
+    <div class="sc streak"><div class="sc-l">Streak</div><div class="sc-v">${str}<span class="u"> dní</span></div><div class="sc-s">za sebou ≥${THRESHOLD}%</div><div class="sc-bar"><div class="sc-fill" style="width:${Math.min(str/30*100,100)}%"></div></div></div>
+    <div class="sc ${rate>=70?'ok':''}"><div class="sc-l">Úspěšnost</div><div class="sc-v">${succ}<span class="u"> / ${total===0?'—':total}</span></div><div class="sc-s">${total===0?'Challenge začíná zítra':'dní splněno na 85%+ z '+total+' aktivních (${rate}%)'}</div><div class="sc-bar"><div class="sc-fill" style="width:${rate}%"></div></div></div>
+    <div class="sc"><div class="sc-l">Dnes</div><div class="sc-v">${p.done}<span class="u"> / ${p.total}</span></div><div class="sc-s">${p.pct}% splněno</div><div class="sc-bar"><div class="sc-fill" style="width:${p.pct}%"></div></div></div>
+    <div class="sc"><div class="sc-l">Challenge</div><div class="sc-v">${n}<span class="u"> / 180</span></div><div class="sc-s">${180-n} dní zbývá</div><div class="sc-bar"><div class="sc-fill" style="width:${(n/180)*100}%"></div></div></div>`;
+  // Weekly chart
+  const ce=document.getElementById('d-wchart'),de=document.getElementById('d-wdays');
+  ce.innerHTML='';de.innerHTML='';
+  weekDates().forEach(d=>{
+    const isT=d===ds,isFut=d>ds,h=S.hist[d];
+    let cls='wu',pct=8;
+    if(isT){const tp=prog(d,todayTasks);pct=Math.max(tp.pct,8);cls='wt';}
+    else if(!isFut&&h){pct=Math.max(h.pct,8);cls=h.pct>=THRESHOLD?'wd':'wf';}
+    const col=document.createElement('div');col.className='wcol';
+    col.innerHTML=`<div class="wbar ${cls}" style="height:${pct}%"></div>`;
+    ce.appendChild(col);
+    const dl=document.createElement('div');dl.className='wdl'+(isT?' today':'');dl.style.cssText='flex:1;text-align:center';dl.textContent=dlabel(d);
+    de.appendChild(dl);
+  });
+  // Calendar
+  const d=new Date(ds+'T12:00:00');
+  document.getElementById('d-caldl').textContent=d.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'});
+  const ee=document.getElementById('d-calev');
+  // Always show today's tasks as calendar preview
+  const todayBlocks = todayTasks.slice(0,5);
+  if(todayBlocks.length){
+    const tagColors={'WEB':'var(--teal-mid)','COPY':'#BF360C','VIDEO':'var(--navy-mid)','PUBLISH':'var(--teal-deep)','OPS':'var(--text-light)'};
+    ee.innerHTML = todayBlocks.map(t=>{
+      const done = !!S.tasks[tk(t.id,ds)];
+      return `<div class="cal-ev" style="${done?'opacity:0.45;text-decoration:line-through':''}">
+        <div class="cal-dot" style="background:${tagColors[t.tag]||'var(--teal-mid)'}"></div>
+        <div class="cal-t">${t.time.split('–')[0]}</div>
+        <div class="cal-n" style="font-size:0.76rem">${t.text.substring(0,52)}…</div>
+      </div>`;
+    }).join('');
+    if(todayTasks.length>5) ee.innerHTML += `<div class="cal-empty" style="text-align:left;padding:0.3rem 0">+${todayTasks.length-5} dalších bloků</div>`;
+  } else {
+    ee.innerHTML='<div class="cal-empty">Nastav No-Negotiables pro dnešek.</div>';
+  }
+  // Rollup
+  const re=document.getElementById('d-rollup');re.innerHTML='';
+  const yd=new Date(ds+'T12:00:00');yd.setDate(yd.getDate()-1);
+  const yds=fd(yd),ydt=getTasksForDay(dayNum(yds));
+  const unc=ydt.filter(t=>!S.tasks[tk(t.id,yds)]);
+  if(!unc.length){re.innerHTML='<div style="color:var(--text-light);font-size:0.82rem;padding:0.75rem 0;text-align:center">Včera splněno vše! 🎉</div>';}
+  else{unc.slice(0,3).forEach(t=>{const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:0.6rem;padding:0.45rem 0;border-bottom:1px solid var(--border-lt);font-size:0.8rem;color:var(--amber)';r.innerHTML=`<span style="font-size:0.65rem;font-weight:700;background:var(--amber-pale);color:var(--amber);padding:0.1rem 0.35rem;border-radius:100px">ROLLUP</span><span style="color:var(--text);flex:1">${t.text.substring(0,65)}…</span>`;re.appendChild(r);});}
+  // Today progress
+  const pe=document.getElementById('d-todayprog');
+  pe.innerHTML=`<div style="display:flex;align-items:center;gap:0.85rem;margin-bottom:0.9rem"><div style="flex:1;height:7px;background:var(--border-lt);border-radius:100px;overflow:hidden"><div style="height:100%;width:${p.pct}%;background:linear-gradient(90deg,var(--teal-mid),var(--teal-light));border-radius:100px;transition:width 0.4s ease"></div></div><div style="font-family:'Fraunces',serif;font-weight:900;font-size:1rem;color:${p.pct>=THRESHOLD?'var(--green)':'var(--text)'}">${p.pct}%</div></div>`;
+  todayTasks.slice(0,5).forEach(t=>{const done=!!S.tasks[tk(t.id,ds)];const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:0.55rem;padding:0.38rem 0;border-bottom:1px solid var(--border-lt)';r.innerHTML=`<div class="cb${done?' on':''}" style="width:15px;height:15px;border-radius:4px;flex-shrink:0"></div><div style="font-size:0.78rem;color:${done?'var(--text-light)':'var(--text)'};${done?'text-decoration:line-through':''};flex:1;line-height:1.3">${t.text.substring(0,70)}…</div>`;pe.appendChild(r);});
+  if(todayTasks.length>5)pe.innerHTML+=`<div style="font-size:0.72rem;color:var(--text-light);padding:0.4rem 0">+${todayTasks.length-5} dalších → Dnes tab</div>`;
+}
+
+// ── CALENDAR ────────────────────────────────────
+// ── CALENDAR ─────────────────────────────────────
+function fmtGCalDate(ds, timeStr) {
+  // timeStr like "08:30", ds like "2026-03-06"
+  const [h, m] = timeStr.split(':');
+  return ds.replace(/-/g,'') + 'T' + h.padStart(2,'0') + m.padStart(2,'0') + '00';
+}
+
+function addGCalToday() {
+  const ds = tds(), n = curDay();
+  const tasks = getTasksForDay(n);
+  if (!tasks.length) { showToast('Žádné tasky pro dnešek'); return; }
+  // Open first 3 tasks as Google Calendar events (browser can't open many tabs at once)
+  const toAdd = tasks.slice(0, 3);
+  toAdd.forEach((t, i) => {
+    setTimeout(() => {
+      const times = t.time.split('–');
+      const start = fmtGCalDate(ds, times[0].trim());
+      const end = fmtGCalDate(ds, times[1].trim());
+      const title = encodeURIComponent(`[CraftScale] ${t.text.substring(0, 60)}`);
+      const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${encodeURIComponent('CraftScale Den ' + n + ' / 180')}`;
+      window.open(url, '_blank');
+    }, i * 400);
+  });
+  showToast(`Otevírám ${toAdd.length} událostí v Google Cal…`);
+  // Mark as shown in dashboard
+  const ds2 = tds();
+  S.calEv[ds2] = toAdd.map(t => ({t: t.time, n: t.text.substring(0, 55)}));
+  S.calOk = true; ss(); renderDash();
+}
+
+function exportIcal() {
+  const n = curDay();
+  let ical = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//CraftScale//180DayChallenge//CS\r\nCALSCALE:GREGORIAN\r\n';
+  // Export today + next 6 days
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(tds() + 'T12:00:00');
+    d.setDate(d.getDate() + i);
+    const ds = fd(d);
+    const dayN = dayNum(ds);
+    const tasks = getTasksForDay(dayN);
+    tasks.forEach(t => {
+      const times = t.time.split('–');
+      const start = fmtGCalDate(ds, times[0].trim());
+      const end = fmtGCalDate(ds, times[1].trim());
+      const uid = `craftscale-${t.id}-${ds}@craftscale`;
+      const summary = `[CS D${dayN}] ${t.text.substring(0, 60)}`;
+      ical += `BEGIN:VEVENT\r\nUID:${uid}\r\nDTSTART:${start}\r\nDTEND:${end}\r\nSUMMARY:${summary}\r\nDESCRIPTION:Tag ${t.tag} | CraftScale Den ${dayN}/180\r\nEND:VEVENT\r\n`;
+    });
+  }
+  ical += 'END:VCALENDAR';
+  const blob = new Blob([ical], {type: 'text/calendar'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `craftscale-tyden-den${n}.ics`;
+  a.click();
+  showToast('📅 .ics stažen — importuj do Google Cal');
+}
+
+function connectCal(){
+  const t=prompt('Čas (př. 10:00):','');const n=prompt('Název události:','');
+  if(t&&n){const ds=tds();if(!S.calEv[ds])S.calEv[ds]=[];S.calEv[ds].push({t,n});S.calOk=true;ss();renderDash();showToast('Událost přidána');}
+}
+
+// ── OUTBOUND ────────────────────────────────────
+function renderOB(){
+  const ds=tds(),c=S.ob[ds]||0;
+  document.getElementById('ob-v').innerHTML=`${c}<span class="tgt"> / 5</span>`;
+  const he=document.getElementById('ob-hist');he.innerHTML='';
+  const days=[];for(let i=6;i>=0;i--){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()-i);days.push(fd(d));}
+  days.forEach(d=>{const cnt=S.ob[d]||0,ok=cnt>=5;const r=document.createElement('div');r.className='ob-row';const pips=Array.from({length:5},(_,i)=>`<div class="ob-pip${i<cnt?'':' e'}"></div>`).join('');r.innerHTML=`<div class="ob-dl">${dlabel(d)}</div><div class="ob-bars">${pips}</div><div class="ob-cnt${ok?' ok':''}">${cnt}</div>`;he.appendChild(r);});
+  const ne=document.getElementById('ob-notes');if(ne){ne.value=S.obNotes||'';ne.oninput=()=>{S.obNotes=ne.value;ss();};}
+}
+function obc(d){const ds=tds();S.ob[ds]=Math.max(0,(S.ob[ds]||0)+d);ss();renderOB();if(S.ob[ds]>=5)showToast('Denní cíl splněn! 💪');else showToast(`${S.ob[ds]} / 5`);}
+
+// ── NOTIFICATIONS ────────────────────────────────
+function scheduleNotif(){
+  if(!('Notification' in window))return;
+  if(Notification.permission==='default')Notification.requestPermission();
+  const now=new Date(),check=new Date(now);
+  check.setHours(20,0,0,0);if(check<=now)check.setDate(check.getDate()+1);
+  setTimeout(()=>{
+    const items=S.nn.items.filter(i=>i.trim());
+    const undone=items.filter((_,i)=>!S.nn.done[i]);
+    if(undone.length>0&&Notification.permission==='granted'){
+      new Notification('CraftScale — No-Negotiables!',{body:`Ještě nesplněno: ${undone.join(' | ')}`});
+    }
+  },check-now);
+  // Sunday 16:00 planning reminder
+  const sun=new Date(now);
+  const dow=sun.getDay();
+  const daysUntilSun=dow===0?0:7-dow;
+  sun.setDate(sun.getDate()+daysUntilSun);
+  sun.setHours(16,0,0,0);
+  if(sun<=now){sun.setDate(sun.getDate()+7);}
+  setTimeout(()=>{
+    if(Notification.permission==='granted'){
+      new Notification('CraftScale — Naplánuj příští týden 📋',{body:'Neděle 16:00 — nastav No-Negotiables a zkontroluj content calendar.'});
+    }
+  },sun-now);
+}
+
+// ── REFRESH ──────────────────────────────────────
+function refreshAll(){
+  updTodayProg(getTasksForDay(curDay()));
+  document.getElementById('sNum').textContent=streak();
+  document.getElementById('dayPill').textContent=`Den ${curDay()}/180`;
+  if(document.getElementById('page-dash').classList.contains('active'))renderDash();
+}
+
+// ── TOAST ────────────────────────────────────────
+let _tt;
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),1600);}
+
+// ── PAGE SWITCH ──────────────────────────────────
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(id==='dash')renderDash();
+  if(id==='ob')renderOB();
+}
+
+// ── INIT ────────────────────────────────────────
+ls();
+document.getElementById('sNum').textContent=streak();
+document.getElementById('dayPill').textContent=`Den ${curDay()}/180`;
+renderToday();renderTmr();renderWeek();renderMonths();
+showPage('dash',document.querySelector('.nav-tab'));
+scheduleNotif();
+</script>
+</body>
+</html>
